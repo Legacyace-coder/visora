@@ -308,12 +308,12 @@
           <p id="withdrawal-amount-help">Enter cents: 1500000 = $15,000.00 USD.</p>
           <label for="withdrawal-method">Withdrawal method</label>
           <select id="withdrawal-method" name="method" required>
-            <option value="USDT">USDT</option>
+            <option value="USDT">USDT (TRC20)</option>
             <option value="bank_transfer">Bank transfer</option>
             <option value="cash_delivery">Cash delivery</option>
           </select>
           <label for="withdrawal-destination">Destination</label>
-          <textarea id="withdrawal-destination" name="destination" maxlength="1000" required></textarea>
+          <textarea id="withdrawal-destination" name="destination" maxlength="1000" required placeholder="USDT TRC20 wallet address (starts with T)"></textarea>
           <div class="wallet-fee-note"><strong>Before you request</strong><p>Minimum withdrawal: $15,000. A separate 25% fee applies (15% withdrawal fee and 10% company charge); eligible partners may be exempt. Your exact fee and recipient are shown before submission. The fee is paid separately.</p></div>
           <button class="button button-dark" type="submit">Review withdrawal <span aria-hidden="true">↗</span></button>
           <p id="withdrawal-form-status" role="status" aria-live="polite"></p>
@@ -371,6 +371,11 @@
         <p class="workspace-hint">Follow the link below to purchase your partnership e-card.</p>
         <a id="partnership-purchase-link" class="button button-dark small" href="#" target="_blank" rel="noopener noreferrer" hidden>Purchase partnership e-card ↗</a>
         <p id="partnership-purchase-link-status" class="workspace-hint" role="status" aria-live="polite">Loading purchase link...</p>
+        <div id="partnership-wallet-box" class="workspace-hint" hidden>
+          <p>Or pay in USDT on the <strong>TRC20</strong> network to:</p>
+          <p><code id="partnership-wallet-address"></code> <button id="partnership-wallet-copy" class="button button-dark small" type="button">Copy</button></p>
+          <p>Send only USDT on TRC20. Other networks or tokens will be lost.</p>
+        </div>
         <button id="partnership-agreement-download" class="partnership-download" type="button">Download partnership agreement ↓</button>
         <p id="partnership-agreement-status" class="workspace-hint" role="status" aria-live="polite"></p>
         <p class="workspace-hint">Submit either your purchased card code or an image of the card. Administrators can view it for manual review; records are retained for audit.</p>

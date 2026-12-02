@@ -185,7 +185,7 @@
       <p class="admin-module-label">PAYMENT SETTINGS</p><h3>Fee recipient</h3>
       <form id="fee-recipient-form" class="workspace-form">
         <label for="withdrawal-fee-recipient">Fee recipient account</label>
-        <input id="withdrawal-fee-recipient" name="recipient" maxlength="1000" placeholder="Bank account, USDT address or cash delivery instructions">
+        <input id="withdrawal-fee-recipient" name="recipient" maxlength="1000" placeholder="Bank account, USDT (TRC20) address or cash delivery instructions">
         <button class="button button-dark small" type="submit">Save fee recipient</button>
         <p id="fee-recipient-status" role="status" aria-live="polite"></p>
       </form>
@@ -231,6 +231,20 @@
           Save purchase link
         </button>
         <p id="partnership-purchase-status" role="status" aria-live="polite"></p>
+      </form>
+      </div>
+      <div class="admin-module">
+      <p class="admin-module-label">PAYMENT WALLET</p>
+      <h3>Partnership USDT (TRC20) wallet</h3>
+      <p class="admin-settings-description">
+        Wallet address photographers pay partnership fees to. Only USDT on the TRON (TRC20) network is supported.
+      </p>
+      <form id="partnership-wallet-form">
+        <label for="partnership-wallet">USDT TRC20 wallet address</label>
+        <input id="partnership-wallet" name="wallet" maxlength="64" placeholder="T..." autocomplete="off" spellcheck="false">
+        <p class="admin-settings-hint">Double-check the address; funds sent to a wrong address cannot be recovered. Leave blank to hide the wallet.</p>
+        <button class="button button-dark" type="submit">Save wallet</button>
+        <p id="partnership-wallet-status" role="status" aria-live="polite"></p>
       </form>
       </div>
       <div class="admin-module">

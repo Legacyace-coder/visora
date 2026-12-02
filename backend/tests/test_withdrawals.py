@@ -58,7 +58,7 @@ def test_photographer_can_create_withdrawal(monkeypatch, client):
     response = client.post("/photographer/withdrawals", json={
         "amount_cents": "1500000",
         "method": "USDT",
-        "destination": "test-usdt-address",
+        "destination": "TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t",
         "expected_fee_total_cents": "375000",
         "expected_withdrawal_fee_cents": "225000",
         "expected_company_charge_cents": "150000",
@@ -69,7 +69,7 @@ def test_photographer_can_create_withdrawal(monkeypatch, client):
     assert calls == [("request_photographer_withdrawal", {
         "p_amount_cents": 1500000,
         "p_method": "USDT",
-        "p_destination": "test-usdt-address",
+        "p_destination": "TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t",
         "p_expected_fee_total_cents": 375000,
         "p_expected_withdrawal_fee_cents": 225000,
         "p_expected_company_charge_cents": 150000,
@@ -82,7 +82,7 @@ def test_suspended_photographer_cannot_create_withdrawal(monkeypatch, client):
     response = client.post("/photographer/withdrawals", json={
         "amount_cents": "1500000",
         "method": "USDT",
-        "destination": "test-usdt-address",
+        "destination": "TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t",
         "expected_fee_total_cents": "375000",
         "expected_withdrawal_fee_cents": "225000",
         "expected_company_charge_cents": "150000",
@@ -147,7 +147,7 @@ def test_withdrawal_reports_changed_quote_or_missing_recipient(monkeypatch, clie
 
     monkeypatch.setattr(withdrawals, "get_user_client", lambda request: Client())
     response = client.post("/photographer/withdrawals", json={
-        "amount_cents": "1500000", "method": "USDT", "destination": "test",
+        "amount_cents": "1500000", "method": "USDT", "destination": "TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t",
         "expected_fee_total_cents": "375000", "expected_withdrawal_fee_cents": "225000",
         "expected_company_charge_cents": "150000", "expected_fee_recipient": "Example recipient",
     })
@@ -169,7 +169,7 @@ def test_withdrawal_list_preserves_large_amount_precision(monkeypatch):
 def test_withdrawal_requires_confirmed_fee_quote(monkeypatch, client):
     set_role(monkeypatch, "photographer")
     response = client.post("/photographer/withdrawals", json={
-        "amount_cents": "1500000", "method": "USDT", "destination": "test",
+        "amount_cents": "1500000", "method": "USDT", "destination": "TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t",
     })
     assert response.status_code == 422
 
@@ -210,3 +210,25 @@ def test_admin_receipt_actions_use_authoritative_rpc(monkeypatch, client):
         "p_receipt_reference": "fee-ref",
         "p_verified": True,
     }) in calls
+
+
+@pytest.mark.parametrize("address,valid", [
+    ("TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t", True),
+    ("TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6u", False),
+    ("0x52908400098527886E0F7030069857D2E4169EE7", False),
+    ("", False),
+])
+def test_usdt_withdrawal_requires_valid_trc20_address(address, valid):
+    payload = dict(
+        amount_cents="1500000", method="USDT", destination=address,
+        expected_fee_total_cents="0", expected_withdrawal_fee_cents="0",
+        expected_company_charge_cents="0", expected_fee_recipient=None,
+    )
+    if valid:
+        withdrawals.WithdrawalRequest(**payload)
+    else:
+        with pytest.raises(Exception):
+            withdrawals.WithdrawalRequest(**payload)
+    payload["method"] = "bank_transfer"
+    payload["destination"] = address or "Account 123"
+    withdrawals.WithdrawalRequest(**payload)

@@ -1622,7 +1622,7 @@ function createPhotographerWithdrawalCard(withdrawal: Withdrawal): HTMLElement {
     : feeCents === "0"
       ? "No fee required"
       : `Fee ${formatUsdCents(feeCents)} USD · ${typeof withdrawal.fee_status === "string" ? withdrawal.fee_status.replace(/_/g, " ") : "status unavailable"}`;
-  details.textContent = `${withdrawal.method ? withdrawal.method.replace(/_/g, " ") : "Method pending"} · ${fee}`;
+  details.textContent = `${withdrawal.method ? (withdrawal.method === "USDT" ? "USDT (TRC20)" : withdrawal.method.replace(/_/g, " ")) : "Method pending"} · ${fee}`;
   card.append(top);
   if (withdrawal.requested_at) {
     const date = new Date(withdrawal.requested_at);
@@ -2224,6 +2224,31 @@ if (purchaseLink && purchaseLinkStatus) {
       purchaseLinkStatus.textContent = error instanceof Error ? error.message : "Purchase link could not be loaded.";
     }
   })();
+}
+
+const partnershipWalletBox = document.querySelector<HTMLElement>("#partnership-wallet-box");
+const partnershipWalletAddress = document.querySelector<HTMLElement>("#partnership-wallet-address");
+if (partnershipWalletBox && partnershipWalletAddress) {
+  void (async () => {
+    try {
+      const response = await fetch(`${apiBaseUrl}/public-settings/partnership-wallet`);
+      const result = await response.json() as ApiResult & { wallet?: string };
+      if (!response.ok || !result.wallet) return;
+      partnershipWalletAddress.textContent = result.wallet;
+      partnershipWalletBox.hidden = false;
+    } catch {
+      partnershipWalletBox.hidden = true;
+    }
+  })();
+  document.querySelector<HTMLButtonElement>("#partnership-wallet-copy")?.addEventListener("click", async (event) => {
+    const button = event.currentTarget as HTMLButtonElement;
+    try {
+      await navigator.clipboard.writeText(partnershipWalletAddress.textContent || "");
+      button.textContent = "Copied";
+    } catch {
+      button.textContent = "Copy failed";
+    }
+  });
 }
 
 document.querySelector<HTMLButtonElement>("#partnership-agreement-download")?.addEventListener("click", async (event) => {
@@ -3275,7 +3300,7 @@ function createAdminWithdrawalCard(withdrawal: Withdrawal): HTMLElement {
   heading.textContent = `${formatUsdCents(withdrawal.amount_cents)} USD · ${withdrawal.status}`;
   const details = document.createElement("p");
   const feeExempt = withdrawal.fee_total_cents === "0";
-  details.textContent = `${withdrawal.photographer_id || "Photographer"} · ${withdrawal.method || ""} · ${feeExempt ? "No fee required" : `Fee ${formatUsdCents(withdrawal.fee_total_cents || "0")} USD · ${withdrawal.fee_status}`}`;
+  details.textContent = `${withdrawal.photographer_id || "Photographer"} · ${withdrawal.method === "USDT" ? "USDT (TRC20)" : withdrawal.method || ""} · ${feeExempt ? "No fee required" : `Fee ${formatUsdCents(withdrawal.fee_total_cents || "0")} USD · ${withdrawal.fee_status}`}`;
   const destination = document.createElement("p");
   destination.textContent = `Destination: ${withdrawal.destination || "Not provided"}`;
   card.append(heading, details, destination);
@@ -3672,6 +3697,52 @@ if (partnershipPurchaseForm) {
         purchaseSubmit.disabled = false;
         purchaseSubmit.textContent = "Save purchase link";
       }
+    }
+  });
+}
+
+// Admin: partnership USDT (TRC20) wallet
+const partnershipWalletForm = document.querySelector<HTMLFormElement>("#partnership-wallet-form");
+if (partnershipWalletForm) {
+  const walletInput = partnershipWalletForm.querySelector<HTMLInputElement>("#partnership-wallet");
+  const walletStatus = document.querySelector<HTMLElement>("#partnership-wallet-status");
+  const walletSubmit = partnershipWalletForm.querySelector<HTMLButtonElement>('button[type="submit"]');
+
+  void (async () => {
+    if (!walletInput || !walletStatus) return;
+    try {
+      const response = await fetch(`${apiBaseUrl}/admin/settings/partnership-wallet`, { credentials: "include" });
+      const result = (await response.json()) as ApiResult & { wallet?: string };
+      if (!response.ok) throw new Error(result.detail || "The wallet could not be loaded.");
+      walletInput.value = result.wallet || "";
+      walletStatus.textContent = result.wallet ? "Saved wallet loaded." : "No wallet is configured.";
+    } catch (error) {
+      walletStatus.textContent = error instanceof Error ? error.message : "The wallet could not be loaded.";
+    }
+  })();
+
+  partnershipWalletForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (!walletInput || !walletStatus) return;
+    if (walletSubmit) walletSubmit.disabled = true;
+    walletStatus.textContent = "Saving wallet...";
+    try {
+      const response = await fetch(`${apiBaseUrl}/admin/settings/partnership-wallet`, {
+        method: "PUT",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ wallet: walletInput.value.trim() }),
+      });
+      const result = (await response.json()) as ApiResult;
+      if (!response.ok) {
+        const detail = Array.isArray(result.detail) ? "Enter a valid USDT TRC20 wallet address (starts with T)." : result.detail;
+        throw new Error(detail || "The wallet could not be saved.");
+      }
+      walletStatus.textContent = result.message || "Wallet saved.";
+    } catch (error) {
+      walletStatus.textContent = error instanceof Error ? error.message : "The wallet could not be saved.";
+    } finally {
+      if (walletSubmit) walletSubmit.disabled = false;
     }
   });
 }

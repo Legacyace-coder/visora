@@ -9,10 +9,12 @@ from pydantic import BaseModel, Field, field_validator, model_validator
 
 from app.api import auth
 from app.core.security import require_roles
+from app.core.trc20 import is_valid_trc20_address
 
 router = APIRouter(tags=["Platform Settings"])
 
 SETTING_KEY = "partnership_purchase_url"
+WALLET_SETTING_KEY = "partnership_usdt_trc20_wallet"
 SUBMISSION_COLUMNS = (
     "id,photographer_id,submission_type,collection_id,title,cover_note,status,"
     "submitted_at,reviewed_at,reviewed_by,photographer_feedback"
@@ -36,6 +38,18 @@ class SubmissionReview(BaseModel):
         if self.status == "rejected" and not self.photographer_feedback:
             raise ValueError("Feedback is required when rejecting a submission.")
         return self
+
+
+class PartnershipWalletUpdate(BaseModel):
+    wallet: str = Field(default="", max_length=64)
+
+    @field_validator("wallet")
+    @classmethod
+    def validate_wallet(cls, value: str) -> str:
+        value = value.strip()
+        if value and not is_valid_trc20_address(value):
+            raise ValueError("Enter a valid USDT TRC20 wallet address (starts with T).")
+        return value
 
 
 class PurchaseUrlUpdate(BaseModel):
@@ -297,3 +311,68 @@ def update_admin_partnership_purchase_url(
             detail="The purchase link could not be saved. Please try again.",
         )
 
+
+@router.get("/public-settings/partnership-wallet")
+def get_public_partnership_wallet():
+    try:
+        result = (
+            auth.get_supabase_client().table("platform_public_settings")
+            .select("setting_value")
+            .eq("setting_key", WALLET_SETTING_KEY)
+            .maybe_single()
+            .execute()
+        )
+        return {"wallet": (result.data or {}).get("setting_value") or "", "network": "TRC20"}
+    except Exception:
+        raise HTTPException(
+            status_code=503,
+            detail="Partnership payment settings are temporarily unavailable.",
+        )
+
+
+@router.get("/admin/settings/partnership-wallet")
+def get_admin_partnership_wallet(
+    request: Request,
+    current_user: dict = Depends(require_roles("admin")),
+):
+    try:
+        result = (
+            get_admin_client(request, current_user).table("platform_public_settings")
+            .select("setting_value,updated_at")
+            .eq("setting_key", WALLET_SETTING_KEY)
+            .maybe_single()
+            .execute()
+        )
+        data = result.data or {}
+        return {"wallet": data.get("setting_value") or "", "network": "TRC20", "updated_at": data.get("updated_at")}
+    except HTTPException:
+        raise
+    except Exception:
+        raise HTTPException(status_code=503, detail="The partnership wallet could not be loaded.")
+
+
+@router.put("/admin/settings/partnership-wallet")
+def update_admin_partnership_wallet(
+    payload: PartnershipWalletUpdate,
+    request: Request,
+    current_user: dict = Depends(require_roles("admin")),
+):
+    try:
+        result = (
+            get_admin_client(request, current_user).table("platform_public_settings")
+            .update({
+                "setting_value": payload.wallet,
+                "updated_at": datetime.now(timezone.utc).isoformat(),
+                "updated_by": current_user["id"],
+            })
+            .eq("setting_key", WALLET_SETTING_KEY)
+            .select("setting_value")
+            .execute()
+        )
+        if not result.data:
+            raise HTTPException(status_code=500, detail="The partnership wallet could not be saved.")
+        return {"message": "Partnership USDT wallet saved.", "wallet": result.data[0]["setting_value"] or ""}
+    except HTTPException:
+        raise
+    except Exception:
+        raise HTTPException(status_code=400, detail="The partnership wallet could not be saved. Please try again.")

@@ -2,12 +2,13 @@ import logging
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
-from pydantic import BaseModel, Field, ValidationError, field_validator
+from pydantic import BaseModel, Field, ValidationError, field_validator, model_validator
 
 from app.api import auth
 from app.api.admin import get_admin_client
 from app.api.photographer import get_user_client
 from app.core.security import require_roles
+from app.core.trc20 import is_valid_trc20_address
 
 
 router = APIRouter(tags=["Withdrawals"])
@@ -38,13 +39,19 @@ class WithdrawalRequest(WithdrawalAmount):
     def validate_method(cls, value: str) -> str:
         value = value.strip()
         if value not in {"USDT", "bank_transfer", "cash_delivery"}:
-            raise ValueError("Choose USDT, bank transfer, or cash delivery.")
+            raise ValueError("Choose USDT (TRC20), bank transfer, or cash delivery.")
         return value
 
     @field_validator("destination", mode="before")
     @classmethod
     def normalize_destination(cls, value):
         return value.strip() if isinstance(value, str) else value
+
+    @model_validator(mode="after")
+    def validate_usdt_destination(self):
+        if self.method == "USDT" and not is_valid_trc20_address(self.destination):
+            raise ValueError("Enter a valid USDT TRC20 wallet address (starts with T).")
+        return self
 
     @field_validator("expected_fee_total_cents", "expected_withdrawal_fee_cents", "expected_company_charge_cents")
     @classmethod
