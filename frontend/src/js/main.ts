@@ -506,6 +506,24 @@ registerForm?.addEventListener("submit", async (event: SubmitEvent) => {
   }
 });
 
+// Public pages: show a signed-in visitor their dashboard instead of sign-in links.
+const publicHeaderActions = document.querySelector<HTMLElement>(".header-actions");
+
+if (publicHeaderActions) {
+  void getSessionUser().then((user) => {
+    if (!user) return;
+
+    const signIn = publicHeaderActions.querySelector<HTMLAnchorElement>('a[href="/login.html"]');
+    const join = publicHeaderActions.querySelector<HTMLAnchorElement>('a[href="/register.html"]');
+
+    if (signIn) {
+      signIn.textContent = "My dashboard";
+      signIn.href = dashboardPath(user.role);
+    }
+    if (join) join.hidden = true;
+  });
+}
+
 // Login
 const loginForm = document.querySelector<HTMLFormElement>("#login-form");
 
@@ -513,6 +531,9 @@ const loginTurnstileContainer =
   document.querySelector<HTMLElement>("#login-turnstile-container");
 const loginTurnstileStatus =
   document.querySelector<HTMLElement>("#login-turnstile-status");
+
+const forgotPasswordButton =
+  document.querySelector<HTMLButtonElement>("#forgot-password");
 
 let loginCaptchaToken: string | null = null;
 let loginTurnstileWidgetId: string | null = null;
@@ -524,6 +545,7 @@ async function initializeLoginCaptcha(): Promise<void> {
     loginForm.querySelector<HTMLButtonElement>('button[type="submit"]');
 
   if (button) button.disabled = true;
+  if (forgotPasswordButton) forgotPasswordButton.disabled = true;
   loginTurnstileStatus.textContent = "Loading human verification...";
 
   try {
@@ -555,17 +577,20 @@ async function initializeLoginCaptcha(): Promise<void> {
         callback: (token: string) => {
           loginCaptchaToken = token;
           if (button) button.disabled = false;
+          if (forgotPasswordButton) forgotPasswordButton.disabled = false;
           loginTurnstileStatus.textContent = "Human verification completed.";
         },
         "expired-callback": () => {
           loginCaptchaToken = null;
           if (button) button.disabled = true;
+          if (forgotPasswordButton) forgotPasswordButton.disabled = true;
           loginTurnstileStatus.textContent =
             "Verification expired. Please complete it again.";
         },
         "error-callback": () => {
           loginCaptchaToken = null;
           if (button) button.disabled = true;
+          if (forgotPasswordButton) forgotPasswordButton.disabled = true;
           loginTurnstileStatus.textContent =
             "Verification failed. Please try again.";
         },
@@ -582,6 +607,118 @@ async function initializeLoginCaptcha(): Promise<void> {
 }
 
 void initializeLoginCaptcha();
+
+forgotPasswordButton?.addEventListener("click", async () => {
+  if (!loginForm || !message) return;
+
+  const email = String(new FormData(loginForm).get("email") ?? "").trim();
+
+  if (!email) {
+    message.textContent = "Enter your email address above, then choose Forgot your password.";
+    return;
+  }
+
+  if (!loginCaptchaToken) {
+    message.textContent = "Please complete human verification first.";
+    return;
+  }
+
+  forgotPasswordButton.disabled = true;
+  message.textContent = "Sending reset link...";
+
+  try {
+    const response = await authenticationRequest("/auth/password-reset", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, captcha_token: loginCaptchaToken }),
+    });
+
+    const result = (await response.json()) as ApiResult;
+
+    if (!response.ok) {
+      throw new Error(result.detail || "The reset link could not be sent.");
+    }
+
+    message.textContent = result.message ||
+      "If an account exists for that email, a password reset link is on its way.";
+  } catch (error) {
+    message.textContent =
+      error instanceof Error ? error.message : "Something went wrong. Please try again.";
+  } finally {
+    loginCaptchaToken = null;
+    if (loginTurnstileWidgetId && window.turnstile) {
+      window.turnstile.reset(loginTurnstileWidgetId);
+    }
+    if (loginTurnstileStatus) {
+      loginTurnstileStatus.textContent = "Please complete human verification again.";
+    }
+    const submit = loginForm.querySelector<HTMLButtonElement>('button[type="submit"]');
+    if (submit) submit.disabled = true;
+  }
+});
+
+// Password reset (reached from the emailed recovery link)
+const resetForm = document.querySelector<HTMLFormElement>("#reset-password-form");
+
+if (resetForm) {
+  const hashParams = new URLSearchParams(window.location.hash.slice(1));
+  const recoveryToken = hashParams.get("access_token");
+  const linkError = hashParams.get("error_description");
+
+  // Keep the recovery token out of history and referrers.
+  if (window.location.hash) {
+    history.replaceState(null, "", window.location.pathname);
+  }
+
+  if (!recoveryToken || hashParams.get("type") !== "recovery") {
+    if (message) {
+      message.textContent =
+        linkError?.replace(/\+/g, " ") ||
+        "This reset link is invalid or has expired. Request a new one from the sign-in page.";
+    }
+    resetForm.querySelectorAll("input, button[type=submit]").forEach((el) => {
+      (el as HTMLInputElement | HTMLButtonElement).disabled = true;
+    });
+  }
+
+  resetForm.addEventListener("submit", async (event: SubmitEvent) => {
+    event.preventDefault();
+    if (!message || !recoveryToken) return;
+
+    const formData = new FormData(resetForm);
+    const password = String(formData.get("password") ?? "");
+
+    if (password !== String(formData.get("confirm") ?? "")) {
+      message.textContent = "The passwords do not match.";
+      return;
+    }
+
+    const submit = resetForm.querySelector<HTMLButtonElement>('button[type="submit"]');
+    if (submit) submit.disabled = true;
+    message.textContent = "Updating your password...";
+
+    try {
+      const response = await authenticationRequest("/auth/password-reset/confirm", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ access_token: recoveryToken, password }),
+      });
+
+      const result = (await response.json()) as ApiResult;
+
+      if (!response.ok) {
+        throw new Error(result.detail || "The password could not be updated.");
+      }
+
+      message.textContent = "Password updated. Redirecting to sign in...";
+      window.setTimeout(() => window.location.assign("/login.html"), 1500);
+    } catch (error) {
+      message.textContent =
+        error instanceof Error ? error.message : "Something went wrong. Please try again.";
+      if (submit) submit.disabled = false;
+    }
+  });
+}
 
 loginForm?.addEventListener("submit", async (event: SubmitEvent) => {
   event.preventDefault();

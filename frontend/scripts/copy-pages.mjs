@@ -10,6 +10,7 @@ const pages = [
   "photographers.html",
   "login.html",
   "register.html",
+  "reset-password.html",
   "photographer/dashboard.html",
   "agent/dashboard.html",
   "admin/dashboard.html",

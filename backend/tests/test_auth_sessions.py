@@ -1,5 +1,7 @@
 from types import SimpleNamespace
 
+import pytest
+
 from fastapi.testclient import TestClient
 
 from app.api import auth
@@ -172,3 +174,84 @@ def test_logout_clears_session_cookies_and_signs_out(monkeypatch):
     )
 
     client.cookies.clear()
+
+@pytest.fixture(autouse=False)
+def fresh_rate_limit():
+    from app.core.ratelimit import auth_rate_limit
+
+    auth_rate_limit.hits.clear()
+
+
+def test_password_reset_request_is_generic_and_sends_email(fresh_rate_limit, monkeypatch):
+    fake = configure_fake_supabase(monkeypatch)
+    sent = {}
+
+    def reset(email, options):
+        sent["email"] = email
+        sent["redirect_to"] = options["redirect_to"]
+
+    fake.auth.reset_password_for_email = reset
+
+    response = client.post(
+        "/auth/password-reset",
+        json={"email": " User@Example.com ", "captcha_token": "token"},
+    )
+
+    assert response.status_code == 200
+    assert sent["email"] == "user@example.com"
+    assert sent["redirect_to"].endswith("/reset-password.html")
+
+
+def test_password_reset_request_hides_provider_errors(fresh_rate_limit, monkeypatch):
+    fake = configure_fake_supabase(monkeypatch)
+
+    def reset(email, options):
+        raise RuntimeError("User not found")
+
+    fake.auth.reset_password_for_email = reset
+
+    response = client.post(
+        "/auth/password-reset",
+        json={"email": "missing@example.com", "captcha_token": "token"},
+    )
+
+    assert response.status_code == 200
+
+
+def test_password_reset_confirm_updates_password(fresh_rate_limit, monkeypatch):
+    fake = configure_fake_supabase(monkeypatch)
+    monkeypatch.setattr(auth.settings, "supabase_secret_key", "service-key")
+    updated = {}
+
+    class Admin:
+        def update_user_by_id(self, user_id, attributes):
+            updated[user_id] = attributes
+
+    fake.auth.admin = Admin()
+    fake.auth.get_user = lambda token: SimpleNamespace(
+        user=SimpleNamespace(id="test-user-id", email="a@example.com")
+    )
+
+    response = client.post(
+        "/auth/password-reset/confirm",
+        json={"access_token": "recovery-token", "password": "NewPassword123"},
+    )
+
+    assert response.status_code == 200
+    assert updated == {"test-user-id": {"password": "NewPassword123"}}
+
+
+def test_password_reset_confirm_rejects_invalid_token(fresh_rate_limit, monkeypatch):
+    fake = configure_fake_supabase(monkeypatch)
+
+    def get_user(token):
+        raise RuntimeError("bad jwt")
+
+    fake.auth.get_user = get_user
+
+    response = client.post(
+        "/auth/password-reset/confirm",
+        json={"access_token": "bad", "password": "NewPassword123"},
+    )
+
+    assert response.status_code == 400

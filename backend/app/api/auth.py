@@ -4,7 +4,7 @@ from typing import Any, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from pydantic import BaseModel, Field, field_validator
-from supabase import create_client
+from supabase import ClientOptions, create_client
 
 from app.core.config import settings
 from app.core.ratelimit import auth_rate_limit
@@ -60,6 +60,24 @@ class LoginRequest(BaseModel):
         if not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", value):
             raise ValueError("Enter a valid email address.")
         return value
+
+
+class PasswordResetRequest(BaseModel):
+    email: str = Field(min_length=5, max_length=254)
+    captcha_token: str = Field(min_length=1, max_length=4096)
+
+    @field_validator("email")
+    @classmethod
+    def normalize_email(cls, value: str) -> str:
+        value = value.strip().lower()
+        if not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", value):
+            raise ValueError("Enter a valid email address.")
+        return value
+
+
+class PasswordResetConfirmation(BaseModel):
+    access_token: str = Field(min_length=1, max_length=4096)
+    password: str = Field(min_length=8, max_length=128)
 
 
 def get_supabase_client():
@@ -377,6 +395,61 @@ def login(payload: LoginRequest, response: Response) -> dict:
             401,
             "Sign-in failed. Check your email, password, and email confirmation.",
         )
+
+
+@router.post("/password-reset", dependencies=[Depends(auth_rate_limit)])
+def request_password_reset(payload: PasswordResetRequest) -> dict:
+    try:
+        # Implicit flow puts the recovery token in the link, since this
+        # stateless backend cannot hold a PKCE code verifier between requests.
+        client = create_client(
+            settings.supabase_url,
+            settings.supabase_publishable_key,
+            options=ClientOptions(flow_type="implicit"),
+        ) if settings.supabase_url and settings.supabase_publishable_key else get_supabase_client()
+        client.auth.reset_password_for_email(
+            payload.email,
+            {
+                "redirect_to": (
+                    f"{settings.frontend_url.rstrip('/')}/reset-password.html"
+                ),
+                "captcha_token": payload.captcha_token,
+            },
+        )
+    except HTTPException:
+        raise
+    except Exception:
+        # Do not reveal whether the address belongs to an account.
+        logger.exception("Supabase password reset request failed.")
+
+    return {
+        "message": "If an account exists for that email, a password reset link is on its way.",
+    }
+
+
+@router.post("/password-reset/confirm", dependencies=[Depends(auth_rate_limit)])
+def confirm_password_reset(
+    payload: PasswordResetConfirmation,
+    response: Response,
+) -> dict:
+    try:
+        user = get_supabase_client().auth.get_user(payload.access_token).user
+        if not user:
+            raise ValueError("Invalid recovery token.")
+
+        get_supabase_service_client().auth.admin.update_user_by_id(
+            user.id,
+            {"password": payload.password},
+        )
+    except Exception:
+        logger.exception("Password reset confirmation failed.")
+        raise HTTPException(
+            400,
+            "This reset link is invalid or has expired. Request a new one.",
+        )
+
+    clear_session_cookies(response)
+    return {"message": "Password updated. You can now sign in."}
 
 
 @router.get("/me")
