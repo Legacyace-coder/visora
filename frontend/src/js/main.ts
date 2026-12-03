@@ -2652,6 +2652,41 @@ window.addEventListener("beforeunload", (event) => {
   event.returnValue = "";
 });
 
+const PHOTO_MIME_TYPES = ["image/jpeg", "image/png", "image/webp"];
+const MAX_ORIGINAL_BYTES = 50 * 1024 * 1024;
+
+// Originals go straight to storage via a signed URL, so Vercel's request-body cap never applies
+// and the file is stored byte-for-byte.
+async function uploadOriginalPhoto(file: File, formData: FormData, keywords: string[]): Promise<Response> {
+  const json = (body: unknown): RequestInit => ({
+    method: "POST",
+    credentials: "include",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  const failure = (detail: string): Response =>
+    new Response(JSON.stringify({ detail }), { status: 400, headers: { "Content-Type": "application/json" } });
+  const metadata = {
+    title: String(formData.get("title") || ""),
+    description: String(formData.get("description") || ""),
+    capture_date: String(formData.get("capture_date") || "") || null,
+    location: String(formData.get("location") || ""),
+    keywords,
+    filename: file.name,
+    mime_type: file.type,
+    size_bytes: file.size,
+  };
+  const session = await fetch(`${apiBaseUrl}/photographer/photos/upload-session`, json(metadata));
+  if (!session.ok) return session;
+  const { photo_id: photoId, signed_url: signedUrl } = await session.json() as { photo_id: string; signed_url: string };
+  const body = new FormData();
+  body.append("cacheControl", "3600");
+  body.append("", file);
+  const stored = await fetch(signedUrl, { method: "PUT", headers: { "x-upsert": "false" }, body });
+  if (!stored.ok) return failure("The photo could not be uploaded to storage. Please try again.");
+  return fetch(`${apiBaseUrl}/photographer/photos/complete`, json({ ...metadata, photo_id: photoId }));
+}
+
 photoUploadForm?.addEventListener("submit", async (event) => {
   event.preventDefault();
 
@@ -2663,9 +2698,9 @@ photoUploadForm?.addEventListener("submit", async (event) => {
     status.textContent = "Select between 1 and 50 photographs.";
     return;
   }
-  const invalidFile = pendingPhotoUploads.find((file) => file.size === 0 || file.size > 4 * 1024 * 1024);
+  const invalidFile = pendingPhotoUploads.find((file) => file.size === 0 || file.size > MAX_ORIGINAL_BYTES || !PHOTO_MIME_TYPES.includes(file.type));
   if (invalidFile) {
-    status.textContent = `${invalidFile.name}: images must be non-empty and no larger than 4 MB.`;
+    status.textContent = `${invalidFile.name}: must be a JPEG, PNG or WebP image of 50 MB or less.`;
     return;
   }
   const keywordText = String(formData.get("keywords") || "").trim();
@@ -2693,14 +2728,9 @@ photoUploadForm?.addEventListener("submit", async (event) => {
     for (let index = 0; index < files.length; index += 1) {
       const file = files[index];
       status.textContent = `Uploading ${index + 1} of ${files.length}: ${file.name}`;
-      formData.set("file", file);
       let response: Response;
       try {
-        response = await fetch(`${apiBaseUrl}/photographer/photos`, {
-          method: "POST",
-          credentials: "include",
-          body: formData,
-        });
+response = await uploadOriginalPhoto(file, formData, keywords);
       } catch (error) {
         console.error("Photo upload connection failed.", error);
         uncertainPhotoUploads.push(file.name);

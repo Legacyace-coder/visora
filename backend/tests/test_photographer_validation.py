@@ -454,3 +454,66 @@ def test_delete_reports_pending_cleanup(monkeypatch):
         )
     assert error.value.status_code == 502
     assert "cleanup is pending" in error.value.detail
+
+
+def test_original_upload_session_returns_signed_url(monkeypatch):
+    calls = []
+
+    class Storage:
+        def from_(self, bucket):
+            assert bucket == photographer.BUCKET
+            return self
+
+        def create_signed_upload_url(self, path):
+            calls.append(path)
+            return {"signed_url": "https://storage.example/upload?token=t"}
+
+    class Client:
+        storage = Storage()
+
+    monkeypatch.setattr(photographer, "get_user_client", lambda request: Client())
+    app.dependency_overrides[photographer.require_photographer] = lambda: {"id": "owner"}
+    try:
+        with TestClient(app) as client:
+            ok = client.post("/photographer/photos/upload-session", json={
+                "filename": "big.jpg", "mime_type": "image/jpeg", "size_bytes": 40 * 1024 * 1024,
+            })
+            too_big = client.post("/photographer/photos/upload-session", json={
+                "filename": "big.jpg", "mime_type": "image/jpeg", "size_bytes": 60 * 1024 * 1024,
+            })
+            wrong_type = client.post("/photographer/photos/upload-session", json={
+                "filename": "x.gif", "mime_type": "image/gif", "size_bytes": 10,
+            })
+    finally:
+        app.dependency_overrides.pop(photographer.require_photographer)
+    assert ok.status_code == 200 and calls[0].startswith("owner/") and calls[0].endswith(".jpg")
+    assert too_big.status_code == 422 and wrong_type.status_code == 422
+
+
+def test_complete_rejects_mismatched_original(monkeypatch):
+    removed = []
+
+    class Storage:
+        def from_(self, bucket):
+            return self
+
+        def download(self, path):
+            return b"not an image"
+
+        def remove(self, paths):
+            removed.extend(paths)
+
+    class Client:
+        storage = Storage()
+
+    monkeypatch.setattr(photographer, "get_user_client", lambda request: Client())
+    app.dependency_overrides[photographer.require_photographer] = lambda: {"id": "owner"}
+    try:
+        with TestClient(app) as client:
+            response = client.post("/photographer/photos/complete", json={
+                "photo_id": "11111111-1111-4111-8111-111111111111",
+                "filename": "a.jpg", "mime_type": "image/jpeg", "size_bytes": 12,
+            })
+    finally:
+        app.dependency_overrides.pop(photographer.require_photographer)
+    assert response.status_code == 415 and len(removed) == 1

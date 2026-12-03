@@ -21,6 +21,8 @@ router = APIRouter(
 
 BUCKET = "photographer-originals"
 MAX_FILE_SIZE = 4 * 1024 * 1024
+MAX_ORIGINAL_SIZE = 50 * 1024 * 1024
+IMAGE_EXTENSIONS = {"image/jpeg": ".jpg", "image/png": ".png", "image/webp": ".webp"}
 
 PHOTO_COLUMNS = (
     "id,photographer_id,storage_path,original_filename,mime_type,"
@@ -48,6 +50,16 @@ class PhotoMetadata(BaseModel):
         if any(not value or len(value) > 80 for value in keywords):
             raise ValueError("Keywords must be between 1 and 80 characters.")
         return keywords
+
+
+class OriginalUploadSession(PhotoMetadata):
+    filename: str = Field(min_length=1, max_length=255)
+    mime_type: Literal["image/jpeg", "image/png", "image/webp"]
+    size_bytes: int = Field(ge=1, le=MAX_ORIGINAL_SIZE)
+
+
+class OriginalUploadComplete(OriginalUploadSession):
+    photo_id: UUID
 
 
 class CollectionCreate(BaseModel):
@@ -281,6 +293,82 @@ def get_photo_preview(
         "preview_url": signed_result.get("signedURL"),
         "expires_in": 300,
     }
+
+def original_path(owner_id: str, photo_id: UUID, mime_type: str) -> str:
+    return f"{owner_id}/{photo_id}{IMAGE_EXTENSIONS[mime_type]}"
+
+
+@router.post("/photos/upload-session")
+def create_original_upload_session(
+    payload: OriginalUploadSession,
+    request: Request,
+    current_user: dict = Depends(require_photographer),
+):
+    """Issue a one-time signed URL so the browser uploads the untouched original straight to storage."""
+    client = get_user_client(request)
+    photo_id = uuid4()
+    path = original_path(current_user["id"], photo_id, payload.mime_type)
+    try:
+        signed = client.storage.from_(BUCKET).create_signed_upload_url(path)
+    except Exception:
+        logging.exception("Signed upload URL creation failed")
+        raise HTTPException(status_code=502, detail="The upload could not be started. Please try again.")
+    return {"photo_id": str(photo_id), "signed_url": signed["signed_url"]}
+
+
+@router.post("/photos/complete", status_code=201)
+async def complete_original_upload(
+    payload: OriginalUploadComplete,
+    request: Request,
+    current_user: dict = Depends(require_photographer),
+):
+    client = get_user_client(request)
+    owner_id = current_user["id"]
+    path = original_path(owner_id, payload.photo_id, payload.mime_type)
+
+    def finalize() -> dict:
+        try:
+            content = client.storage.from_(BUCKET).download(path)
+        except Exception:
+            logging.exception("Uploaded original could not be read back")
+            raise HTTPException(status_code=409, detail="The upload was not received. Please upload the photo again.")
+
+        detected = detect_image_type(content)
+        if (
+            len(content) > MAX_ORIGINAL_SIZE
+            or detected is None
+            or detected[0] != payload.mime_type
+            or not decodes_as_image(content)
+        ):
+            try:
+                client.storage.from_(BUCKET).remove([path])
+            except Exception:
+                logging.exception("Rejected original cleanup failed for storage_path=%s", path)
+            raise HTTPException(status_code=415, detail="Only valid JPEG, PNG, and WebP images are accepted.")
+
+        try:
+            result = (
+                client.table("photographer_photos")
+                .insert({
+                    "id": str(payload.photo_id),
+                    "photographer_id": owner_id,
+                    "storage_path": path,
+                    "original_filename": PurePath(payload.filename).name.strip()[:255] or "upload",
+                    "mime_type": payload.mime_type,
+                    "file_size_bytes": len(content),
+                    **PhotoMetadata(**payload.model_dump(include=set(PhotoMetadata.model_fields))).model_dump(mode="json"),
+                })
+                .execute()
+            )
+            if not result.data:
+                raise RuntimeError("Photo metadata was not saved.")
+            return {"photo": result.data[0]}
+        except Exception:
+            logging.exception("Original photo registration failed")
+            raise HTTPException(status_code=400, detail="The photo could not be saved. Please try again.")
+
+    return await run_in_threadpool(finalize)
+
 
 @router.post("/photos", status_code=201)
 async def upload_photo(
