@@ -132,6 +132,22 @@ def admin_partner_weekly_progress(
     return {"partners": rows[:25], "has_more": len(rows) > 25}
 
 
+@router.get("/photographer/partnership-payment")
+def partnership_payment(
+    request: Request, response: Response,
+    current_user: dict = Depends(require_roles("photographer")),
+):
+    data = partnership_rpc(request, "get_partnership_payment", {})
+    if not isinstance(data, dict):
+        logger.error("Partnership payment returned an invalid response")
+        raise HTTPException(502, "Payment details could not be loaded.")
+    wallet = data.get("wallet") or ""
+    if not wallet:
+        raise HTTPException(404, "USDT payment is not available yet.")
+    response.headers["Cache-Control"] = "private, no-store"
+    return {"wallet": wallet, "amount": data.get("amount") or "", "network": "TRC20"}
+
+
 @router.post("/photographer/partnership-applications", status_code=201)
 async def submit_application(
     request: Request,

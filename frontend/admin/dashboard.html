@@ -242,8 +242,10 @@
       <form id="partnership-wallet-form">
         <label for="partnership-wallet">USDT TRC20 wallet address</label>
         <input id="partnership-wallet" name="wallet" maxlength="64" placeholder="T..." autocomplete="off" spellcheck="false">
-        <p class="admin-settings-hint">Double-check the address; funds sent to a wrong address cannot be recovered. Leave blank to hide the wallet.</p>
-        <button class="button button-dark" type="submit">Save wallet</button>
+        <label for="partnership-amount">Partnership price in USDT (optional)</label>
+        <input id="partnership-amount" name="amount" inputmode="decimal" maxlength="16" placeholder="e.g. 50 or 49.99" autocomplete="off">
+        <p class="admin-settings-hint">Double-check the address; funds sent to a wrong address cannot be recovered. The address is never shown to photographers; it is only passed to their wallet when they click pay. If a price is set, wallets open with the amount pre-filled. Leave the address blank to disable USDT payment.</p>
+        <button class="button button-dark" type="submit">Save payment details</button>
         <p id="partnership-wallet-status" role="status" aria-live="polite"></p>
       </form>
       </div>

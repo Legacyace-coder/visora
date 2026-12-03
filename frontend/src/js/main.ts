@@ -2226,27 +2226,46 @@ if (purchaseLink && purchaseLinkStatus) {
   })();
 }
 
-const partnershipWalletBox = document.querySelector<HTMLElement>("#partnership-wallet-box");
-const partnershipWalletAddress = document.querySelector<HTMLElement>("#partnership-wallet-address");
-if (partnershipWalletBox && partnershipWalletAddress) {
-  void (async () => {
+const USDT_TRC20_CONTRACT = "TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t";
+const usdtPayButton = document.querySelector<HTMLButtonElement>("#partnership-usdt-pay");
+const usdtPayStatus = document.querySelector<HTMLElement>("#partnership-usdt-status");
+if (usdtPayButton && usdtPayStatus) {
+  usdtPayButton.hidden = false;
+  usdtPayButton.addEventListener("click", async () => {
+    usdtPayButton.disabled = true;
+    usdtPayStatus.textContent = "Preparing your payment...";
     try {
-      const response = await fetch(`${apiBaseUrl}/public-settings/partnership-wallet`);
-      const result = await response.json() as ApiResult & { wallet?: string };
-      if (!response.ok || !result.wallet) return;
-      partnershipWalletAddress.textContent = result.wallet;
-      partnershipWalletBox.hidden = false;
-    } catch {
-      partnershipWalletBox.hidden = true;
-    }
-  })();
-  document.querySelector<HTMLButtonElement>("#partnership-wallet-copy")?.addEventListener("click", async (event) => {
-    const button = event.currentTarget as HTMLButtonElement;
-    try {
-      await navigator.clipboard.writeText(partnershipWalletAddress.textContent || "");
-      button.textContent = "Copied";
-    } catch {
-      button.textContent = "Copy failed";
+      const response = await fetch(`${apiBaseUrl}/photographer/partnership-payment`, { credentials: "include" });
+      const result = await response.json() as ApiResult & { wallet?: string; amount?: string };
+      if (!response.ok || !result.wallet) throw new Error(result.detail || "USDT payment is not available yet.");
+      const { wallet, amount } = result;
+      const tron = (window as unknown as { tronLink?: { request(args: { method: string }): Promise<{ code?: number }> }; tronWeb?: any });
+      if (tron.tronLink && tron.tronWeb && amount) {
+        await tron.tronLink.request({ method: "tron_requestAccounts" });
+        const contract = await tron.tronWeb.contract().at(USDT_TRC20_CONTRACT);
+        const [whole, fraction = ""] = amount.split(".");
+        const units = `${whole}${fraction.padEnd(6, "0")}`.replace(/^0+(?=\d)/, "");
+        const tx = await contract.transfer(wallet, units).send();
+        usdtPayStatus.textContent = `Payment sent (transaction ${String(tx)}). Keep this reference and submit your card details below.`;
+        return;
+      }
+      if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) {
+        const link = new URL("https://link.trustwallet.com/send");
+        link.searchParams.set("coin", "195");
+        link.searchParams.set("address", wallet);
+        link.searchParams.set("token_id", USDT_TRC20_CONTRACT);
+        if (amount) link.searchParams.set("amount", amount);
+        window.location.href = link.href;
+        usdtPayStatus.textContent = "Opening your wallet. Send USDT on the TRC20 network only.";
+        return;
+      }
+      await navigator.clipboard.writeText(wallet);
+      usdtPayStatus.textContent = "Wallet address copied. Open your wallet, choose USDT on TRC20, paste it and send"
+        + (amount ? ` ${amount} USDT.` : " the partnership fee.");
+    } catch (error) {
+      usdtPayStatus.textContent = error instanceof Error && error.message ? error.message : "The payment could not be started.";
+    } finally {
+      usdtPayButton.disabled = false;
     }
   });
 }
@@ -3705,6 +3724,7 @@ if (partnershipPurchaseForm) {
 const partnershipWalletForm = document.querySelector<HTMLFormElement>("#partnership-wallet-form");
 if (partnershipWalletForm) {
   const walletInput = partnershipWalletForm.querySelector<HTMLInputElement>("#partnership-wallet");
+  const amountInput = partnershipWalletForm.querySelector<HTMLInputElement>("#partnership-amount");
   const walletStatus = document.querySelector<HTMLElement>("#partnership-wallet-status");
   const walletSubmit = partnershipWalletForm.querySelector<HTMLButtonElement>('button[type="submit"]');
 
@@ -3712,9 +3732,10 @@ if (partnershipWalletForm) {
     if (!walletInput || !walletStatus) return;
     try {
       const response = await fetch(`${apiBaseUrl}/admin/settings/partnership-wallet`, { credentials: "include" });
-      const result = (await response.json()) as ApiResult & { wallet?: string };
+      const result = (await response.json()) as ApiResult & { wallet?: string; amount?: string };
       if (!response.ok) throw new Error(result.detail || "The wallet could not be loaded.");
       walletInput.value = result.wallet || "";
+      if (amountInput) amountInput.value = result.amount || "";
       walletStatus.textContent = result.wallet ? "Saved wallet loaded." : "No wallet is configured.";
     } catch (error) {
       walletStatus.textContent = error instanceof Error ? error.message : "The wallet could not be loaded.";
@@ -3731,11 +3752,11 @@ if (partnershipWalletForm) {
         method: "PUT",
         credentials: "include",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ wallet: walletInput.value.trim() }),
+        body: JSON.stringify({ wallet: walletInput.value.trim(), amount: amountInput?.value.trim() || "" }),
       });
       const result = (await response.json()) as ApiResult;
       if (!response.ok) {
-        const detail = Array.isArray(result.detail) ? "Enter a valid USDT TRC20 wallet address (starts with T)." : result.detail;
+        const detail = Array.isArray(result.detail) ? "Enter a valid TRC20 wallet address (starts with T) and an amount like 50 or 49.99." : result.detail;
         throw new Error(detail || "The wallet could not be saved.");
       }
       walletStatus.textContent = result.message || "Wallet saved.";

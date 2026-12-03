@@ -36,3 +36,9 @@ def test_partnership_wallet_requires_admin_and_valid_trc20():
     except ValueError:
         return
     raise AssertionError("invalid wallet accepted")
+
+
+def test_partnership_payment_is_not_public():
+    client = TestClient(app)
+    assert client.get("/public-settings/partnership-wallet").status_code == 404
+    assert client.get("/photographer/partnership-payment").status_code in {401, 403}

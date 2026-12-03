@@ -371,11 +371,8 @@
         <p class="workspace-hint">Follow the link below to purchase your partnership e-card.</p>
         <a id="partnership-purchase-link" class="button button-dark small" href="#" target="_blank" rel="noopener noreferrer" hidden>Purchase partnership e-card ↗</a>
         <p id="partnership-purchase-link-status" class="workspace-hint" role="status" aria-live="polite">Loading purchase link...</p>
-        <div id="partnership-wallet-box" class="workspace-hint" hidden>
-          <p>Or pay in USDT on the <strong>TRC20</strong> network to:</p>
-          <p><code id="partnership-wallet-address"></code> <button id="partnership-wallet-copy" class="button button-dark small" type="button">Copy</button></p>
-          <p>Send only USDT on TRC20. Other networks or tokens will be lost.</p>
-        </div>
+        <button id="partnership-usdt-pay" class="button button-dark small" type="button" hidden>Pay for partnership in USDT ↗</button>
+        <p id="partnership-usdt-status" class="workspace-hint" role="status" aria-live="polite"></p>
         <button id="partnership-agreement-download" class="partnership-download" type="button">Download partnership agreement ↓</button>
         <p id="partnership-agreement-status" class="workspace-hint" role="status" aria-live="polite"></p>
         <p class="workspace-hint">Submit either your purchased card code or an image of the card. Administrators can view it for manual review; records are retained for audit.</p>

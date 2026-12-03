@@ -14,7 +14,6 @@ from app.core.trc20 import is_valid_trc20_address
 router = APIRouter(tags=["Platform Settings"])
 
 SETTING_KEY = "partnership_purchase_url"
-WALLET_SETTING_KEY = "partnership_usdt_trc20_wallet"
 SUBMISSION_COLUMNS = (
     "id,photographer_id,submission_type,collection_id,title,cover_note,status,"
     "submitted_at,reviewed_at,reviewed_by,photographer_feedback"
@@ -42,6 +41,7 @@ class SubmissionReview(BaseModel):
 
 class PartnershipWalletUpdate(BaseModel):
     wallet: str = Field(default="", max_length=64)
+    amount: str = Field(default="", max_length=16, pattern=r"^$|^[1-9][0-9]{0,8}(\.[0-9]{1,6})?$")
 
     @field_validator("wallet")
     @classmethod
@@ -312,41 +312,16 @@ def update_admin_partnership_purchase_url(
         )
 
 
-@router.get("/public-settings/partnership-wallet")
-def get_public_partnership_wallet():
-    try:
-        result = (
-            auth.get_supabase_client().table("platform_public_settings")
-            .select("setting_value")
-            .eq("setting_key", WALLET_SETTING_KEY)
-            .maybe_single()
-            .execute()
-        )
-        return {"wallet": (result.data or {}).get("setting_value") or "", "network": "TRC20"}
-    except Exception:
-        raise HTTPException(
-            status_code=503,
-            detail="Partnership payment settings are temporarily unavailable.",
-        )
-
-
 @router.get("/admin/settings/partnership-wallet")
 def get_admin_partnership_wallet(
     request: Request,
     current_user: dict = Depends(require_roles("admin")),
 ):
     try:
-        result = (
-            get_admin_client(request, current_user).table("platform_public_settings")
-            .select("setting_value,updated_at")
-            .eq("setting_key", WALLET_SETTING_KEY)
-            .maybe_single()
-            .execute()
-        )
-        data = result.data or {}
-        return {"wallet": data.get("setting_value") or "", "network": "TRC20", "updated_at": data.get("updated_at")}
-    except HTTPException:
-        raise
+        data = get_admin_client(request, current_user).rpc("get_partnership_payment", {}).execute().data
+        if not isinstance(data, dict):
+            raise ValueError("Invalid response")
+        return {"wallet": data.get("wallet") or "", "amount": data.get("amount") or "", "network": "TRC20"}
     except Exception:
         raise HTTPException(status_code=503, detail="The partnership wallet could not be loaded.")
 
@@ -358,21 +333,11 @@ def update_admin_partnership_wallet(
     current_user: dict = Depends(require_roles("admin")),
 ):
     try:
-        result = (
-            get_admin_client(request, current_user).table("platform_public_settings")
-            .update({
-                "setting_value": payload.wallet,
-                "updated_at": datetime.now(timezone.utc).isoformat(),
-                "updated_by": current_user["id"],
-            })
-            .eq("setting_key", WALLET_SETTING_KEY)
-            .select("setting_value")
-            .execute()
-        )
-        if not result.data:
-            raise HTTPException(status_code=500, detail="The partnership wallet could not be saved.")
-        return {"message": "Partnership USDT wallet saved.", "wallet": result.data[0]["setting_value"] or ""}
-    except HTTPException:
-        raise
+        result = get_admin_client(request, current_user).rpc("set_partnership_payment", {
+            "p_wallet": payload.wallet, "p_amount": payload.amount,
+        }).execute().data
+        if result is not True:
+            raise ValueError("Not saved")
+        return {"message": "Partnership USDT payment details saved."}
     except Exception:
         raise HTTPException(status_code=400, detail="The partnership wallet could not be saved. Please try again.")
