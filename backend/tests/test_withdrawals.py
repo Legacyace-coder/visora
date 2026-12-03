@@ -245,3 +245,16 @@ def test_auth_rate_limit_blocks_bursts():
     with pytest.raises(HTTPException) as error:
         limiter(request)
     assert error.value.status_code == 429
+
+
+def test_orphan_cleanup_requires_secret(monkeypatch):
+    from fastapi.testclient import TestClient
+    from app.core.config import settings
+    from app.main import app
+
+    http = TestClient(app)
+    monkeypatch.setattr(settings, "cron_secret", "")
+    assert http.get("/internal/cleanup-orphaned-uploads").status_code == 503
+    monkeypatch.setattr(settings, "cron_secret", "s3cret")
+    assert http.get("/internal/cleanup-orphaned-uploads").status_code == 401
+    assert http.get("/internal/cleanup-orphaned-uploads", headers={"Authorization": "Bearer wrong"}).status_code == 401

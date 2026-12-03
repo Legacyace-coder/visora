@@ -11,5 +11,11 @@
       "src": "/(.*)",
       "dest": "api/index.py"
     }
+  ],
+  "crons": [
+    {
+      "path": "/internal/cleanup-orphaned-uploads",
+      "schedule": "0 3 * * *"
+    }
   ]
 }

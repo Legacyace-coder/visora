@@ -18,6 +18,7 @@ class Settings(BaseSettings):
 
     paystack_secret_key: str = ""
     partnership_proof_encryption_key: str = ""
+    cron_secret: str = ""
 
     model_config = SettingsConfigDict(
         env_file=".env",
