@@ -230,6 +230,29 @@ def test_update_photo_limits_update_to_owner(monkeypatch):
     assert query.values["title"] == "Updated"
 
 
+def real_jpeg() -> bytes:
+    from io import BytesIO
+    from PIL import Image
+
+    buffer = BytesIO()
+    Image.new("RGB", (4, 4), "red").save(buffer, format="JPEG")
+    return buffer.getvalue()
+
+
+def test_upload_rejects_undecodable_image(monkeypatch):
+    monkeypatch.setattr(photographer, "get_user_client", lambda request: object())
+    app.dependency_overrides[photographer.require_photographer] = lambda: {"id": "owner"}
+    try:
+        with TestClient(app) as client:
+            response = client.post(
+                "/photographer/photos",
+                files={"file": ("photo.jpg", b"\xff\xd8\xfftest", "image/jpeg")},
+            )
+    finally:
+        app.dependency_overrides.pop(photographer.require_photographer)
+    assert response.status_code == 415
+
+
 def test_upload_persists_metadata(monkeypatch):
     class Storage:
         def from_(self, bucket):
@@ -262,7 +285,7 @@ def test_upload_persists_metadata(monkeypatch):
         with TestClient(app) as client:
             response = client.post(
                 "/photographer/photos",
-                files={"file": ("photo.jpg", b"\xff\xd8\xfftest", "image/jpeg")},
+                files={"file": ("photo.jpg", real_jpeg(), "image/jpeg")},
                 data={
                     "title": " View ",
                     "capture_date": "2026-11-20",

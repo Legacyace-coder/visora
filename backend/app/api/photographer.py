@@ -1,10 +1,13 @@
 import logging
 from datetime import date
+from io import BytesIO
 from pathlib import PurePath
 from typing import Literal
 from uuid import UUID, uuid4
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Request, UploadFile
+from fastapi.concurrency import run_in_threadpool
+from PIL import Image, UnidentifiedImageError
 from pydantic import BaseModel, Field, ValidationError, field_validator
 
 from app.api import auth
@@ -95,8 +98,9 @@ def get_user_client(request: Request):
         raise HTTPException(status_code=401, detail="You are not signed in.")
 
     client = auth.get_supabase_client()
+    # Set before the lazy postgrest/storage clients are created so both use the user's JWT.
+    client.options.headers["Authorization"] = f"Bearer {token}"
     client.postgrest.auth(token)
-    client.storage._headers["Authorization"] = f"Bearer {token}"
     return client
 
 
@@ -122,6 +126,20 @@ def count_rows(client, table, owner_id, status=None) -> int:
 
 def normalize_submission_status(status: str) -> str:
     return "processing" if status == "under_review" else status
+
+
+MAX_PHOTO_PIXELS = 100_000_000
+
+
+def decodes_as_image(content: bytes) -> bool:
+    try:
+        with Image.open(BytesIO(content)) as image:
+            if image.width * image.height > MAX_PHOTO_PIXELS:
+                return False
+            image.verify()
+    except (UnidentifiedImageError, OSError, SyntaxError, Image.DecompressionBombError, ValueError):
+        return False
+    return True
 
 
 def detect_image_type(content: bytes) -> tuple[str, str] | None:
@@ -314,55 +332,66 @@ async def upload_photo(
             detail="Only valid JPEG, PNG, and WebP images are accepted.",
         )
 
+    if not await run_in_threadpool(decodes_as_image, content):
+        raise HTTPException(
+            status_code=415,
+            detail="Only valid JPEG, PNG, and WebP images are accepted.",
+        )
+
     mime_type, extension = detected
     photo_id = str(uuid4())
     storage_path = f"{owner_id}/{photo_id}{extension}"
-    uploaded = False
-    try:
-        client.storage.from_(BUCKET).upload(
-            storage_path,
-            content,
-            {
-                "content-type": mime_type,
-                "upsert": "false",
-            },
-        )
-        uploaded = True
 
-        result = (
-            client.table("photographer_photos")
-            .insert({
-                "id": photo_id,
-                "photographer_id": owner_id,
-                "storage_path": storage_path,
-                "original_filename": original_filename[:255],
-                "mime_type": mime_type,
-                "file_size_bytes": len(content),
-                **metadata.model_dump(mode="json"),
-            })
-            .execute()
-        )
+    def store_photo() -> dict:
+        uploaded = False
+        try:
+            client.storage.from_(BUCKET).upload(
+                storage_path,
+                content,
+                {
+                    "content-type": mime_type,
+                    "upsert": "false",
+                },
+            )
+            uploaded = True
 
-        if not result.data:
-            raise RuntimeError("Photo metadata was not saved.")
+            result = (
+                client.table("photographer_photos")
+                .insert({
+                    "id": photo_id,
+                    "photographer_id": owner_id,
+                    "storage_path": storage_path,
+                    "original_filename": original_filename[:255],
+                    "mime_type": mime_type,
+                    "file_size_bytes": len(content),
+                    **metadata.model_dump(mode="json"),
+                })
+                .execute()
+            )
 
-        return {"photo": result.data[0]}
+            if not result.data:
+                raise RuntimeError("Photo metadata was not saved.")
 
-    except Exception:
-        logging.exception("Photographer photo upload failed")
-        if uploaded:
-            try:
-                client.storage.from_(BUCKET).remove([storage_path])
-            except Exception:
-                logging.exception(
-                    "Uploaded photo cleanup failed for storage_path=%s",
-                    storage_path,
-                )
+            return {"photo": result.data[0]}
 
-        raise HTTPException(
-            status_code=400,
-            detail="The photo could not be uploaded. Please try again.",
-        )
+        except Exception:
+            logging.exception("Photographer photo upload failed")
+            if uploaded:
+                try:
+                    client.storage.from_(BUCKET).remove([storage_path])
+                except Exception:
+                    logging.exception(
+                        "Uploaded photo cleanup failed for storage_path=%s",
+                        storage_path,
+                    )
+
+            raise HTTPException(
+                status_code=400,
+                detail="The photo could not be uploaded. Please try again.",
+            )
+
+    # The Supabase client is synchronous; keep it off the event loop.
+    return await run_in_threadpool(store_photo)
 
 
 @router.put("/photos/{photo_id}")

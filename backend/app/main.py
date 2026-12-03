@@ -1,6 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from starlette.concurrency import run_in_threadpool
 from starlette.middleware.base import BaseHTTPMiddleware
 
 from app.api import auth
@@ -42,14 +43,19 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
         )
         return response
 
+SUSPENDED_EXEMPT_PATHS = {"/auth/logout", "/auth/refresh"}
+
+
 class SuspendedAccountMiddleware(BaseHTTPMiddleware):
     async def dispatch(self, request, call_next):
-        if request.method in {"POST", "PUT", "PATCH", "DELETE"}:
+        if request.method in {"POST", "PUT", "PATCH", "DELETE"} and request.url.path not in SUSPENDED_EXEMPT_PATHS:
             access_token = request.cookies.get(auth.ACCESS_COOKIE)
             if access_token:
                 try:
-                    client = auth.get_supabase_client()
-                    profile = auth.get_profile_for_token(client, access_token)
+                    # The Supabase client is synchronous; keep it off the event loop.
+                    profile = await run_in_threadpool(
+                        lambda: auth.get_profile_for_token(auth.get_supabase_client(), access_token)
+                    )
                     if profile.get("suspended_at"):
                         return JSONResponse(
                             status_code=403,
@@ -58,9 +64,12 @@ class SuspendedAccountMiddleware(BaseHTTPMiddleware):
                             },
                         )
                 except Exception:
+                    # Invalid sessions are rejected by the route's own auth dependency.
                     pass
         return await call_next(request)
 
+app.add_middleware(SuspendedAccountMiddleware)
+app.add_middleware(SecurityHeadersMiddleware)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.allowed_origins,
@@ -68,8 +77,6 @@ app.add_middleware(
     allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
     allow_headers=["Authorization", "Content-Type", "X-Request-ID"],
 )
-app.add_middleware(SuspendedAccountMiddleware)
-app.add_middleware(SecurityHeadersMiddleware)
 
 app.include_router(auth_router)
 app.include_router(admin_router)

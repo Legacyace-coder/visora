@@ -232,3 +232,16 @@ def test_usdt_withdrawal_requires_valid_trc20_address(address, valid):
     payload["method"] = "bank_transfer"
     payload["destination"] = address or "Account 123"
     withdrawals.WithdrawalRequest(**payload)
+
+
+def test_auth_rate_limit_blocks_bursts():
+    from fastapi import HTTPException
+    from app.core.ratelimit import RateLimiter
+
+    limiter = RateLimiter(limit=2, window_seconds=60)
+    request = type("R", (), {"headers": {"x-forwarded-for": "1.2.3.4"}, "client": None})()
+    limiter(request)
+    limiter(request)
+    with pytest.raises(HTTPException) as error:
+        limiter(request)
+    assert error.value.status_code == 429

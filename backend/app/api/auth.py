@@ -2,11 +2,12 @@ import logging
 import re
 from typing import Any, Literal
 
-from fastapi import APIRouter, HTTPException, Request, Response
+from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from pydantic import BaseModel, Field, field_validator
 from supabase import create_client
 
 from app.core.config import settings
+from app.core.ratelimit import auth_rate_limit
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/auth", tags=["Authentication"])
@@ -256,7 +257,7 @@ def captcha_config() -> dict:
     }
 
 
-@router.post("/register", status_code=201)
+@router.post("/register", status_code=201, dependencies=[Depends(auth_rate_limit)])
 def register_account(payload: RegistrationRequest) -> dict:
     if payload.account_type == "agent":
         raise HTTPException(
@@ -338,7 +339,7 @@ def register_account(payload: RegistrationRequest) -> dict:
         )
 
 
-@router.post("/login")
+@router.post("/login", dependencies=[Depends(auth_rate_limit)])
 def login(payload: LoginRequest, response: Response) -> dict:
     try:
         client = get_supabase_client()
