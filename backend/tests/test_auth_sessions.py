@@ -104,6 +104,7 @@ def test_login_sets_httponly_session_cookies(monkeypatch):
         json={
             "email": "photographer@example.com",
             "password": "StrongPassword123",
+            "captcha_token": "test-captcha-token",
         },
     )
 
