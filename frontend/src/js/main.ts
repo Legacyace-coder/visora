@@ -2663,9 +2663,9 @@ photoUploadForm?.addEventListener("submit", async (event) => {
     status.textContent = "Select between 1 and 50 photographs.";
     return;
   }
-  const invalidFile = pendingPhotoUploads.find((file) => file.size === 0 || file.size > 25 * 1024 * 1024);
+  const invalidFile = pendingPhotoUploads.find((file) => file.size === 0 || file.size > 4 * 1024 * 1024);
   if (invalidFile) {
-    status.textContent = `${invalidFile.name}: images must be non-empty and no larger than 25 MB.`;
+    status.textContent = `${invalidFile.name}: images must be non-empty and no larger than 4 MB.`;
     return;
   }
   const keywordText = String(formData.get("keywords") || "").trim();

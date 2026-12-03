@@ -20,7 +20,7 @@ router = APIRouter(
 )
 
 BUCKET = "photographer-originals"
-MAX_FILE_SIZE = 25 * 1024 * 1024
+MAX_FILE_SIZE = 4 * 1024 * 1024
 
 PHOTO_COLUMNS = (
     "id,photographer_id,storage_path,original_filename,mime_type,"
@@ -321,7 +321,7 @@ async def upload_photo(
     if len(content) > MAX_FILE_SIZE:
         raise HTTPException(
             status_code=413,
-            detail="The maximum image size is 25 MB.",
+            detail="The maximum image size is 4 MB.",
         )
 
     detected = detect_image_type(content)
