@@ -2383,3 +2383,15 @@ img { max-width: 100%; }
   .menu-open .header-actions > .theme-toggle:not([hidden]) { display: inline-flex; order: 7; width: 100%; justify-content: center; margin: 8px 0 4px; min-height: 42px; }
   .menu-open .header-actions > .theme-status { display: block; order: 8; width: 100%; max-width: none; text-align: center; }
 }
+
+
+.company-status a { text-decoration: underline; text-underline-offset: 3px; }
+.referral-earnings { padding: 90px 8%; background: #e5e3da; border-bottom: 1px solid #d5d4cc; }
+.referral-earnings h2 { margin: 0 0 20px; font-size: clamp(34px, 4vw, 54px); line-height: 1.05; letter-spacing: -.06em; font-weight: 500; }
+.referral-earnings > div > p:not(.eyebrow) { max-width: 600px; color: #56564f; font-size: 13px; line-height: 2; }
+.referral-earnings strong { color: #191916; }
+.referral-note { max-width: 650px; margin: 24px 0 30px; color: #56564f; font-size: 12px; line-height: 1.8; }
+[data-theme="dark"] .referral-earnings { background: transparent; border-color: #2f3a40; }
+[data-theme="dark"] .referral-earnings strong { color: #f0eee7; }
+[data-theme="dark"] .referral-earnings :is(p) { color: #c1c8cc; }
+@media (max-width: 760px) { .referral-earnings { padding: 70px 7%; } }

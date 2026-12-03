@@ -183,7 +183,8 @@ agentSearchForm?.addEventListener("submit", async (event) => {
     agentSearchName.textContent = result.display_name;
     setAgentSearchText(agentSearchActive, result.active ? "active" : "inactive");
     agentSearchResult.hidden = false;
-    setAgentSearchText(agentSearchStatus, "caution");
+    agentSearchStatus.textContent = "";
+    delete agentSearchStatus.dataset.messageKey;
   } catch (error) {
     if (searchVersion === agentSearchVersion) {
       console.error("Agent search failed.", error);
