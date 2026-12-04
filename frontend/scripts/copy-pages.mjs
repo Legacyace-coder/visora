@@ -5,6 +5,7 @@ await mkdir("dist", { recursive: true });
 const pages = [
   "index.html",
   "about.html",
+  "clients.html",
   "collection.html",
   "gallery.html",
   "photographers.html",
