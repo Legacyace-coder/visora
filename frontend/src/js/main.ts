@@ -2133,7 +2133,7 @@ const refreshAdminPublications = setupPagedList<GalleryPublication>(
   (publication) => createPublicationCard(publication, true)
 );
 const refreshPublicGallery = setupPagedList<GalleryPublication>(
-  "public-gallery", "/gallery", "publications", "No photographs have been published yet.",
+  "public-gallery", "/gallery", "publications", "",
   createPublicGalleryCard
 );
 if (document.getElementById("public-gallery")) void refreshPublicGallery();
@@ -4045,4 +4045,11 @@ if (showcaseTrack) {
       showcaseTrack.replaceChildren(buildSet(), buildSet());
     })
     .catch(() => undefined);
+}
+
+const siteHeader = document.querySelector<HTMLElement>(".site-header");
+if (siteHeader) {
+  const updateHeader = (): void => { siteHeader.classList.toggle("is-scrolled", window.scrollY > 12); };
+  updateHeader();
+  window.addEventListener("scroll", updateHeader, { passive: true });
 }
