@@ -115,3 +115,20 @@ def verify_agent(agent_code: str, response: Response):
         logger.error("Agent verification returned invalid data: %s", type(error).__name__)
         raise HTTPException(502, "Agent verification is temporarily unavailable.", headers=no_cache) from error
     return agent
+
+
+@router.get("/public/photographers")
+def list_public_photographers(response: Response):
+    response.headers["Cache-Control"] = "public, max-age=300"
+    try:
+        result = get_supabase_service_client().rpc("list_public_photographers", {}).execute().data
+    except HTTPException as error:
+        raise HTTPException(error.status_code, "The photographer list is not configured.") from error
+    except Exception as error:
+        logger.error("Photographer list failed: %s", type(error).__name__)
+        raise HTTPException(502, "The photographer list is temporarily unavailable.") from error
+    if not isinstance(result, list):
+        raise HTTPException(502, "The photographer list is temporarily unavailable.")
+    names = [item["display_name"].strip() for item in result
+             if isinstance(item, dict) and isinstance(item.get("display_name"), str) and item["display_name"].strip()]
+    return {"photographers": names[:200]}

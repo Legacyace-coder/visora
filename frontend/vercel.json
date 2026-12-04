@@ -4,7 +4,7 @@
     "rewrites":  [
                      {
                          "source":  "/api/:path*",
-                         "destination":  "https://visora-backend-lx-a-nexus.vercel.app/:path*"
+                         "destination":  "https://visora-backend-flame.vercel.app/:path*"
                      }
                  ],
     "headers":  [

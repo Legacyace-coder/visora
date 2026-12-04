@@ -6,7 +6,7 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, File, HTTPException, Query, Request, Response, UploadFile
 from PIL import Image, UnidentifiedImageError
-from pydantic import AwareDatetime, BaseModel, Field, ValidationError, field_validator
+from pydantic import AwareDatetime, BaseModel, StrictBool, Field, ValidationError, field_validator
 from supabase_auth.errors import AuthApiError
 
 from app.api import auth
@@ -41,6 +41,10 @@ class DisplayNameUpdate(BaseModel):
     @classmethod
     def trim_name(cls, value):
         return value.strip() if isinstance(value, str) else value
+
+
+class PublicListingUpdate(BaseModel):
+    listed: StrictBool
 
 
 class CredentialUpdate(BaseModel):
@@ -124,6 +128,26 @@ def photographer_weekly_target(
         logger.error("Weekly target returned an invalid response: %s", error)
         raise HTTPException(502, "Weekly target could not be loaded.") from error
     return {"is_partner": True, **target.model_dump()}
+
+
+@router.get("/photographer/public-listing")
+def get_public_listing(request: Request, current_user: dict = Depends(require_roles("photographer"))):
+    listed = workspace_rpc(request, "get_public_listing", {})
+    if not isinstance(listed, bool):
+        raise HTTPException(502, "The listing preference could not be loaded.")
+    return {"listed": listed}
+
+
+@router.put("/photographer/public-listing")
+def set_public_listing(
+    payload: PublicListingUpdate,
+    request: Request,
+    current_user: dict = Depends(require_roles("photographer")),
+):
+    listed = workspace_rpc(request, "set_public_listing", {"p_listed": payload.listed})
+    if not isinstance(listed, bool):
+        raise HTTPException(502, "The listing preference could not be saved.")
+    return {"listed": listed}
 
 
 @router.put("/account/display-name")

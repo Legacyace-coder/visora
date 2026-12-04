@@ -3935,3 +3935,53 @@ if (partnershipWalletForm) {
     }
   });
 }
+
+const memberList = document.querySelector<HTMLElement>("#member-list");
+const memberNames = document.querySelector<HTMLElement>("#member-names");
+if (memberList && memberNames) {
+  fetch(`${apiBaseUrl}/public/photographers`)
+    .then((response) => response.ok ? response.json() : null)
+    .then((result: { photographers?: unknown } | null) => {
+      const names = Array.isArray(result?.photographers) ? result.photographers.filter((n): n is string => typeof n === "string") : [];
+      if (!names.length) return;
+      names.forEach((name) => {
+        const item = document.createElement("li");
+        item.textContent = name;
+        memberNames.append(item);
+      });
+      memberList.hidden = false;
+    })
+    .catch(() => undefined);
+}
+
+const publicListingForm = document.querySelector<HTMLFormElement>("#public-listing-form");
+if (publicListingForm) {
+  const box = publicListingForm.querySelector<HTMLInputElement>("#public-listing");
+  const status = publicListingForm.querySelector<HTMLElement>("#public-listing-status");
+  const button = publicListingForm.querySelector<HTMLButtonElement>('button[type="submit"]');
+  fetch(`${apiBaseUrl}/photographer/public-listing`, { credentials: "include" })
+    .then((response) => response.ok ? response.json() : null)
+    .then((result: { listed?: boolean } | null) => { if (box && result) box.checked = result.listed === true; })
+    .catch(() => undefined);
+  publicListingForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (!box || !status || !button) return;
+    button.disabled = true;
+    status.textContent = "Saving...";
+    try {
+      const response = await fetch(`${apiBaseUrl}/photographer/public-listing`, {
+        method: "PUT",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ listed: box.checked }),
+      });
+      const result = await response.json() as ApiResult & { listed?: boolean };
+      if (!response.ok) throw new Error(result.detail || "Preference could not be saved.");
+      status.textContent = result.listed ? "Your name is now listed." : "Your name is not listed.";
+    } catch (error) {
+      status.textContent = error instanceof Error ? error.message : "Preference could not be saved.";
+    } finally {
+      button.disabled = false;
+    }
+  });
+}
