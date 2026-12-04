@@ -24,6 +24,7 @@ app = FastAPI(
     title=settings.app_name,
     version="0.4.0",
     description="API for the photography publishing platform.",
+    telemetry={"logs": False},
 )
 
 
