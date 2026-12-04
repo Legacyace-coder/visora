@@ -4053,3 +4053,23 @@ if (siteHeader) {
   updateHeader();
   window.addEventListener("scroll", updateHeader, { passive: true });
 }
+
+const countTargets = document.querySelectorAll<HTMLElement>("[data-count]");
+if (countTargets.length && "IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  const countObserver = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      const el = entry.target as HTMLElement;
+      countObserver.unobserve(el);
+      const end = Number(el.dataset.count);
+      const start = performance.now();
+      const step = (now: number): void => {
+        const t = Math.min((now - start) / 1200, 1);
+        el.textContent = String(Math.round(end * (1 - Math.pow(1 - t, 3))));
+        if (t < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    });
+  }, { threshold: 0.5 });
+  countTargets.forEach((el) => countObserver.observe(el));
+}
