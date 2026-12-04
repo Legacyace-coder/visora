@@ -2426,3 +2426,11 @@ img { max-width: 100%; }
 [data-theme="dark"] :is(.case-studies, .case-study) { border-color: #2f3a40; }
 [data-theme="dark"] :is(.case-body p, .case-headline) { color: #c1c8cc; }
 @media (max-width: 900px) { .case-studies { padding: 70px 7%; } .case-study { grid-template-columns: 1fr; gap: 24px; } .case-body { grid-template-columns: 1fr; } }
+
+.client-showcase { overflow: hidden; padding: 32px 0; border-bottom: 1px solid #d5d4cc; }
+.client-showcase-track { display: flex; gap: 16px; width: max-content; animation: client-scroll 45s linear infinite; }
+.client-showcase:hover .client-showcase-track { animation-play-state: paused; }
+.client-showcase-track img { width: 280px; height: 190px; object-fit: cover; border-radius: 4px; transition: transform .4s ease; }
+.client-showcase-track img:hover { transform: scale(1.04); }
+@keyframes client-scroll { to { transform: translateX(calc(-50% - 8px)); } }
+@media (prefers-reduced-motion: reduce) { .client-showcase-track { animation: none; } .client-showcase { overflow-x: auto; } }
