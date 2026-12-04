@@ -129,6 +129,45 @@ def list_public_photographers(response: Response):
         raise HTTPException(502, "The photographer list is temporarily unavailable.") from error
     if not isinstance(result, list):
         raise HTTPException(502, "The photographer list is temporarily unavailable.")
-    names = [item["display_name"].strip() for item in result
-             if isinstance(item, dict) and isinstance(item.get("display_name"), str) and item["display_name"].strip()]
-    return {"photographers": names[:200]}
+    photographers = []
+    for item in result[:200]:
+        if not isinstance(item, dict) or not isinstance(item.get("display_name"), str) or not item["display_name"].strip():
+            continue
+        key = item.get("key")
+        has_photo = item.get("has_photo") is True and isinstance(key, str) and re.fullmatch(r"[0-9a-f]{32}", key)
+        photographers.append({
+            "display_name": item["display_name"].strip(),
+            "photo": f"/public/photographers/{key}/photo" if has_photo else None,
+        })
+    return {"photographers": photographers}
+
+
+@router.get("/public/photographers/{key}/photo")
+def public_photographer_photo(key: str):
+    if not re.fullmatch(r"[0-9a-f]{32}", key):
+        raise HTTPException(404, "Photo not found.")
+    try:
+        result = get_supabase_service_client().rpc("get_public_photographer_photo", {"p_key": key}).execute().data
+    except HTTPException as error:
+        raise HTTPException(error.status_code, "Photos are not configured.") from error
+    except Exception as error:
+        logger.error("Photographer photo failed: %s", type(error).__name__)
+        raise HTTPException(502, "The photo is temporarily unavailable.") from error
+    if result is None:
+        raise HTTPException(404, "Photo not found.")
+    try:
+        photo = PublicPhoto.model_validate(result)
+        image = base64.b64decode("".join(photo.base64.split()), validate=True)
+        if len(image) > MAX_PROFILE_PHOTO_BYTES or not valid_profile_photo(image, photo.mime_type):
+            raise ValueError("Invalid photo")
+        with Image.open(BytesIO(image)) as source:
+            portrait = ImageOps.exif_transpose(source)
+            portrait.thumbnail((400, 400))
+            portrait = portrait.convert("RGB")
+            output = BytesIO()
+            portrait.save(output, format="JPEG", quality=85)
+    except (ValidationError, ValueError, binascii.Error, OSError, Image.DecompressionBombError) as error:
+        logger.error("Photographer photo was invalid: %s", type(error).__name__)
+        raise HTTPException(502, "The photo is temporarily unavailable.") from error
+    return Response(output.getvalue(), media_type="image/jpeg", headers={
+        "Cache-Control": "public, max-age=300", "X-Content-Type-Options": "nosniff"})

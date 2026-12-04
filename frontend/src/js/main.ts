@@ -3942,11 +3942,28 @@ if (memberList && memberNames) {
   fetch(`${apiBaseUrl}/public/photographers`)
     .then((response) => response.ok ? response.json() : null)
     .then((result: { photographers?: unknown } | null) => {
-      const names = Array.isArray(result?.photographers) ? result.photographers.filter((n): n is string => typeof n === "string") : [];
-      if (!names.length) return;
-      names.forEach((name) => {
+      const members = Array.isArray(result?.photographers)
+        ? result.photographers.filter((m): m is { display_name: string; photo: string | null } =>
+          !!m && typeof m === "object" && typeof (m as { display_name?: unknown }).display_name === "string")
+        : [];
+      if (!members.length) return;
+      members.forEach((member, index) => {
         const item = document.createElement("li");
-        item.textContent = name;
+        item.style.animationDelay = `${Math.min(index, 12) * 60}ms`;
+        const frame = document.createElement("span");
+        frame.className = "member-photo";
+        frame.textContent = member.display_name.trim().charAt(0).toUpperCase();
+        if (typeof member.photo === "string" && member.photo.startsWith("/public/photographers/")) {
+          const image = document.createElement("img");
+          image.alt = "";
+          image.loading = "lazy";
+          image.src = `${apiBaseUrl}${member.photo}`;
+          image.addEventListener("load", () => { frame.textContent = ""; frame.append(image); });
+          image.addEventListener("error", () => image.remove());
+        }
+        const name = document.createElement("strong");
+        name.textContent = member.display_name;
+        item.append(frame, name);
         memberNames.append(item);
       });
       memberList.hidden = false;
