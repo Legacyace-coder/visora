@@ -4002,3 +4002,47 @@ if (publicListingForm) {
     }
   });
 }
+
+const showcaseTrack = document.querySelector<HTMLElement>("#client-showcase-track");
+if (showcaseTrack) {
+  const staticTiles = Array.from(showcaseTrack.querySelectorAll<HTMLImageElement>("img")).slice(0, 8);
+  fetch(`${apiBaseUrl}/public/photographers`)
+    .then((response) => response.ok ? response.json() : null)
+    .then((result: { photographers?: unknown } | null) => {
+      const members = Array.isArray(result?.photographers)
+        ? result.photographers.filter((m): m is { display_name: string; photo: string | null } =>
+          !!m && typeof m === "object" && typeof (m as { display_name?: unknown }).display_name === "string")
+        : [];
+      if (!members.length) return;
+      const buildSet = (): DocumentFragment => {
+        const fragment = document.createDocumentFragment();
+        const count = Math.max(members.length, staticTiles.length);
+        for (let i = 0; i < count; i += 1) {
+          const member = members[i % members.length];
+          const figure = document.createElement("figure");
+          figure.className = "showcase-member";
+          const photo = typeof member.photo === "string" && member.photo.startsWith("/public/photographers/")
+            ? `${apiBaseUrl}${member.photo}`
+            : staticTiles[i % staticTiles.length].src;
+          const image = document.createElement("img");
+          image.alt = "";
+          image.loading = "lazy";
+          image.src = photo;
+          const caption = document.createElement("figcaption");
+          caption.textContent = member.display_name;
+          figure.append(image, caption);
+          fragment.append(figure);
+          if (i < staticTiles.length) {
+            const filler = document.createElement("img");
+            filler.alt = "";
+            filler.loading = "lazy";
+            filler.src = staticTiles[i].src;
+            fragment.append(filler);
+          }
+        }
+        return fragment;
+      };
+      showcaseTrack.replaceChildren(buildSet(), buildSet());
+    })
+    .catch(() => undefined);
+}

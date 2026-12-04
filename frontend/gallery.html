@@ -37,17 +37,16 @@
         <button class="menu-toggle" type="button" data-menu-toggle aria-expanded="false" aria-controls="site-menu" aria-label="Open menu"><span></span><span></span><span></span></button>
   </header>
   <main class="inner-page">
-    <section class="page-hero">
-      <p class="eyebrow">VISORA GALLERY</p>
-      <h1>Photography,<br><em>shared.</em></h1>
-      <p class="lead">Works shared with permission from their photographers.</p>
-      <div class="photo-carousel page-carousel" data-photo-carousel role="region" aria-roledescription="carousel" aria-label="Editorial imagery about photography">
-        <figure class="photo-slide" data-photo-slide><img src="/images/image%207.jpg" alt="Cameras, film and portrait photographs arranged on a table" loading="lazy"><figcaption>EDITORIAL IMAGERY / BEHIND THE LENS</figcaption></figure>
-        <figure class="photo-slide" data-photo-slide hidden><img src="/images/image%208.jpg" alt="Cameras and instant portraits arranged on a wooden surface" loading="lazy"><figcaption>EDITORIAL IMAGERY / PORTRAITS</figcaption></figure>
-        <div class="photo-carousel-controls" data-carousel-controls hidden><button type="button" data-carousel-prev aria-label="Previous photograph">←</button><span data-carousel-status aria-live="polite"></span><button type="button" data-carousel-next aria-label="Next photograph">→</button></div>
+    <section class="gallery-hero">
+      <div class="gallery-hero-copy">
+        <p class="eyebrow">VISORA GALLERY</p>
+        <h1>Photography,<br><em>shared.</em></h1>
+        <p class="lead">Works shared with permission from their photographers.</p>
+        <a class="gallery-scroll" href="#published">Published photographs <span aria-hidden="true">&darr;</span></a>
       </div>
+      <div class="gallery-mosaic" aria-label="Photography from the Visora community"><figure class="mosaic-tile tall" style="--i:0"><img src="/images/image%201.jpg" alt="" loading="lazy"><figcaption>Light & shadow</figcaption></figure><figure class="mosaic-tile " style="--i:1"><img src="/images/image%202.jpg" alt="" loading="lazy"><figcaption>Behind the lens</figcaption></figure><figure class="mosaic-tile wide" style="--i:2"><img src="/images/image%203.jpg" alt="" loading="lazy"><figcaption>Quiet moments</figcaption></figure><figure class="mosaic-tile " style="--i:3"><img src="/images/image%204.jpg" alt="" loading="lazy"><figcaption>Studio</figcaption></figure><figure class="mosaic-tile tall" style="--i:4"><img src="/images/image%205.jpg" alt="" loading="lazy"><figcaption>On location</figcaption></figure><figure class="mosaic-tile " style="--i:5"><img src="/images/image%206.jpg" alt="" loading="lazy"><figcaption>Details</figcaption></figure><figure class="mosaic-tile wide" style="--i:6"><img src="/images/image%207.jpg" alt="" loading="lazy"><figcaption>Editorial</figcaption></figure><figure class="mosaic-tile " style="--i:7"><img src="/images/image%208.jpg" alt="" loading="lazy"><figcaption>Portraits</figcaption></figure><figure class="mosaic-tile tall" style="--i:8"><img src="/images/image%209.jpg" alt="" loading="lazy"><figcaption>Craft</figcaption></figure><figure class="mosaic-tile " style="--i:9"><img src="/images/image%2010.jpg" alt="" loading="lazy"><figcaption>Perspective</figcaption></figure></div>
     </section>
-    <section class="portfolio-section" aria-label="Published photographs">
+    <section class="portfolio-section" id="published" aria-label="Published photographs">
       <p id="public-gallery-status" role="status" aria-live="polite">Loading gallery...</p>
       <div id="public-gallery" class="portfolio-grid"></div>
       <button id="public-gallery-more" class="button button-dark small" type="button" hidden>Load more photographs</button>
