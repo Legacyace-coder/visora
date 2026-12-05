@@ -218,6 +218,7 @@ interface Window {
     "Uploading or submitting a photograph does not by itself transfer copyright or grant publication rights. Any acquisition or publication arrangement must be clearly agreed.": T("写真をアップロードまたは提出するだけでは、著作権の譲渡や出版権の付与にはなりません。購入や出版に関する取り決めは明確に合意される必要があります。","사진을 업로드하거나 제출하는 것만으로 저작권이 이전되거나 출판 권리가 부여되지는 않습니다. 인수 또는 출판 합의는 명확히 이루어져야 합니다.","仅上传或提交照片本身并不转让版权，也不授予出版权。任何收购或出版安排都必须明确约定。","Việc tải lên hoặc gửi ảnh tự nó không chuyển giao bản quyền hay cấp quyền xuất bản. Mọi thỏa thuận mua hoặc xuất bản phải được thống nhất rõ ràng.","Das Hochladen oder Einreichen eines Fotos überträgt für sich genommen weder das Urheberrecht noch Veröffentlichungsrechte. Jede Ankaufs- oder Veröffentlichungsvereinbarung muss klar vereinbart werden.","Subir o enviar una fotografía no transfiere por sí solo los derechos de autor ni concede derechos de publicación. Cualquier acuerdo de adquisición o publicación debe pactarse de forma clara."),
     // Authentication and workspace interface
     "Back to home": T("ホームに戻る","홈으로 돌아가기","返回首页","Quay lại trang chủ","Zur Startseite","Volver al inicio"),
+    "Visora home": T("Visoraホーム","Visora 홈","Visora 首页","Trang chủ Visora","Visora-Startseite","Inicio de Visora"),
     "Back to website": T("ウェブサイトに戻る","웹사이트로 돌아가기","返回网站","Quay lại trang web","Zur Website","Volver al sitio web"),
     "Sign out": T("ログアウト","로그아웃","退出登录","Đăng xuất","Abmelden","Cerrar sesión"),
     "Your workspace": T("ワークスペース","내 작업 공간","您的工作空间","Không gian làm việc","Ihr Arbeitsbereich","Tu espacio de trabajo"),
@@ -486,13 +487,16 @@ interface Window {
 
   };
   const normalise = (html: string): string => html.replace(/<br\s*\/?>/gi, " ").replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
-  const textTargets = "main :is(h1,h2,h3,h4,p,a,span,figcaption,button,label,small,strong,th,td,li,summary,legend,option), main [role=status], main [aria-live], .site-footer a";
+  const textTargets = "main :is(h1,h2,h3,h4,p,a,span,figcaption,button,label,small,strong,th,td,li,summary,legend,option), main [role=status], main [aria-live], .auth-header .auth-home-link span, .dashboard-header .dashboard-actions > a:not(.brand-logo), .dashboard-header .dashboard-actions > button:not([data-theme-toggle]), .site-footer a";
   const textState = new WeakMap<Element, { original: string; applied: string }>();
   const directTextState = new WeakMap<Text, { original: string; applied: string }>();
   const attrState = new WeakMap<Element, Record<string, { original: string; applied: string }>>();
   const applyPhrases = (index: number): void => {
     document.querySelectorAll<HTMLElement>(textTargets).forEach((el) => {
       if (handled.has(el) || el.hasAttribute("data-carousel-status") || el.closest("[data-carousel-status]")) return;
+      // Keep form controls and inline icons intact; translate their direct text nodes below.
+      if (el.tagName === "LABEL" && el.querySelector("input, select, textarea, button")) return;
+      if (el.children.length > 0 && (el.tagName === "A" || el.tagName === "BUTTON")) return;
       const record = textState.get(el);
       const original = record && el.innerHTML === record.applied ? record.original : el.innerHTML;
       const options = phrases[normalise(original)];
@@ -501,17 +505,21 @@ interface Window {
       if (el.innerHTML !== next) el.innerHTML = next;
       textState.set(el, { original, applied: el.innerHTML });
     });
-    document.querySelectorAll<HTMLElement>(".dashboard-welcome h1").forEach((heading) => {
-      const node = heading.firstChild;
-      if (!(node instanceof Text)) return;
-      const record = directTextState.get(node);
-      const current = node.textContent ?? "";
-      const original = record && current === record.applied ? record.original : current;
-      const options = phrases[original.trim()];
-      if (!options) return;
-      const next = index < 0 ? original : options[index];
-      if (current !== next) node.textContent = next;
-      directTextState.set(node, { original, applied: next });
+    document.querySelectorAll<HTMLElement>(".dashboard-welcome h1, label").forEach((element) => {
+      Array.from(element.childNodes).forEach((child) => {
+        if (!(child instanceof Text)) return;
+        const record = directTextState.get(child);
+        const current = child.textContent ?? "";
+        const original = record && current === record.applied ? record.original : current;
+        const phrase = original.trim();
+        const options = phrases[phrase];
+        if (!options) return;
+        const leading = original.match(/^\\s*/)?.[0] ?? "";
+        const trailing = original.match(/\\s*$/)?.[0] ?? "";
+        const next = `${leading}${index < 0 ? phrase : options[index]}${trailing}`;
+        if (current !== next) child.textContent = next;
+        directTextState.set(child, { original, applied: next });
+      });
     });
     document.querySelectorAll<HTMLElement>("[aria-label], [title], [placeholder], img[alt]").forEach((el) => {
       if (handled.has(el)) return;
