@@ -250,7 +250,6 @@ interface Window {
     "Save": T("保存","저장","保存","Lưu","Speichern","Guardar"),
     "Cancel": T("キャンセル","취소","取消","Hủy","Abbrechen","Cancelar"),
     "Refresh": T("更新","새로고침","刷新","Làm mới","Aktualisieren","Actualizar"),
-    "Welcome back,": T("おかえりなさい、","다시 오셨군요,","欢迎回来，","Chào mừng trở lại,","Willkommen zurück,","Te damos la bienvenida,"),
     "AGENT WORKSPACE": T("エージェントワークスペース","에이전트 작업 공간","代理工作空间","KHÔNG GIAN ĐẠI DIỆN","AGENTEN-ARBEITSBEREICH","ESPACIO DEL AGENTE"),
     "Connect photographers with opportunities and follow your referral activity.": T("写真家を機会につなぎ、紹介活動を確認できます。","사진가에게 기회를 연결하고 추천 활동을 확인하세요.","为摄影师对接机会并跟踪您的推荐活动。","Kết nối nhiếp ảnh gia với cơ hội và theo dõi hoạt động giới thiệu.","Verbinden Sie Fotografen mit Möglichkeiten und verfolgen Sie Ihre Empfehlungen.","Conecta a fotógrafos con oportunidades y sigue tu actividad de referidos."),
     "Referrals": T("紹介","추천","推荐","Giới thiệu","Empfehlungen","Referencias"),
