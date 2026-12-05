@@ -6,7 +6,8 @@
     "build:css": "tailwindcss -i ./src/css/tailwind.css -o ./dist/assets/styles.css --minify",
     "build:ts": "tsc",
     "copy:pages": "node scripts/copy-pages.mjs",
-    "build": "npm run build:css && npm run build:ts && npm run copy:pages"
+    "build": "npm run check:i18n && npm run build:css && npm run build:ts && npm run copy:pages",
+    "check:i18n": "node scripts/check-translations.mjs"
   },
   "devDependencies": {
     "autoprefixer": "10.4.21",
