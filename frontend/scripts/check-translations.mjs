@@ -45,6 +45,18 @@ for (const page of accountPages) {
   }
 }
 
+if (!source.includes('const textTargets = "body :is(')) {
+  errors.push("Shared translator does not cover all page sections.");
+}
+for (const key of [
+  "Your workspace", "Photographer", "Agent", "Administrator",
+  "List my display name and profile photo on the Visora website",
+  "AVAILABLE BALANCE", "Request a withdrawal", "Review submissions",
+  "WELCOME BACK", "OUR PHOTOGRAPHERS", "Light & shadow"
+]) {
+  if (!keys.has(key)) errors.push(`Missing required workspace translation: "${key}"`);
+}
+
 if (!source.includes('const languages = ["ja", "ko", "zh", "vi", "de", "es"]')) {
   errors.push("Supported language list changed unexpectedly.");
 }
