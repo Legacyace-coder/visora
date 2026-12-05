@@ -228,6 +228,11 @@ interface Window {
     "New here?": T("初めてですか？","처음이신가요?","新用户？","Bạn mới ở đây?","Neu hier?","¿Eres nuevo?"),
     "Already registered?": T("すでに登録済みですか？","이미 등록하셨나요?","已经注册？","Đã đăng ký?","Bereits registriert?","¿Ya te registraste?"),
     "there": T("お客様","여러분","您","bạn","Sie","tú"),
+
+    "Your account": T("あなたのアカウント","내 계정","您的账户","Tài khoản của bạn","Ihr Konto","Tu cuenta"),
+    "Agent code": T("エージェントコード","에이전트 코드","代理代码","Mã đại diện","Agentencode","Código de agente"),
+    "Photography, considered.": T("写真を、丁寧に。","사진을 소중하게.","用心对待摄影。","Nhiếp ảnh, được trân trọng.","Fotografie mit Bedacht.","Fotografía, con cuidado."),
+    "Pending submissions and offers do not reserve places. Become an approved partner to submit or accept offers beyond this limit.": T("審査中の提出物やオファーは枠を確保しません。この上限を超えて提出またはオファーを承諾するには、承認済みパートナーになる必要があります。","대기 중인 제출물과 제안은 한도를 예약하지 않습니다. 이 한도를 넘어 제출하거나 제안을 수락하려면 승인된 파트너가 되어야 합니다.","待处理的投稿和报价不会预留名额。若要超过此额度提交或接受报价，请成为获批合作伙伴。","Bài gửi và đề nghị đang chờ không giữ chỗ. Để gửi hoặc chấp nhận đề nghị vượt quá giới hạn này, hãy trở thành đối tác được phê duyệt.","Ausstehende Einreichungen und Angebote reservieren keine Plätze. Werden Sie genehmigter Partner, um dieses Limit zu überschreiten.","Los envíos y ofertas pendientes no reservan plazas. Conviértete en colaborador aprobado para enviar o aceptar ofertas por encima de este límite."),
     "Platform workspace": T("プラットフォームワークスペース","플랫폼 작업 공간","平台工作空间","Không gian nền tảng","Plattform-Arbeitsbereich","Espacio de la plataforma"),
     "Agents": T("エージェント","에이전트","代理","Đại diện","Agenten","Agentes"),
     "Pending review": T("審査待ち","검토 대기","待审核","Chờ xét duyệt","Ausstehende Prüfung","Pendiente de revisión"),
