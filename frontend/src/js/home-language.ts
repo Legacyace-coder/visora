@@ -250,6 +250,7 @@ interface Window {
     "Save": T("保存","저장","保存","Lưu","Speichern","Guardar"),
     "Cancel": T("キャンセル","취소","取消","Hủy","Abbrechen","Cancelar"),
     "Refresh": T("更新","새로고침","刷新","Làm mới","Aktualisieren","Actualizar"),
+    "Welcome back,": T("おかえりなさい、","다시 오셨군요,","欢迎回来，","Chào mừng trở lại,","Willkommen zurück,","Te damos la bienvenida,"),
     "AGENT WORKSPACE": T("エージェントワークスペース","에이전트 작업 공간","代理工作空间","KHÔNG GIAN ĐẠI DIỆN","AGENTEN-ARBEITSBEREICH","ESPACIO DEL AGENTE"),
     "Connect photographers with opportunities and follow your referral activity.": T("写真家を機会につなぎ、紹介活動を確認できます。","사진가에게 기회를 연결하고 추천 활동을 확인하세요.","为摄影师对接机会并跟踪您的推荐活动。","Kết nối nhiếp ảnh gia với cơ hội và theo dõi hoạt động giới thiệu.","Verbinden Sie Fotografen mit Möglichkeiten und verfolgen Sie Ihre Empfehlungen.","Conecta a fotógrafos con oportunidades y sigue tu actividad de referidos."),
     "Referrals": T("紹介","추천","推荐","Giới thiệu","Empfehlungen","Referencias"),
@@ -486,8 +487,9 @@ interface Window {
 
   };
   const normalise = (html: string): string => html.replace(/<br\s*\/?>/gi, " ").replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
-  const textTargets = "main :is(h1,h2,h3,h4,p,a,span,figcaption,button,label,small,strong,th,td,li,summary,legend,option), .site-footer a";
+  const textTargets = "main :is(h1,h2,h3,h4,p,a,span,figcaption,button,label,small,strong,th,td,li,summary,legend,option), main [role=status], main [aria-live], .site-footer a";
   const textState = new WeakMap<Element, { original: string; applied: string }>();
+  const directTextState = new WeakMap<Text, { original: string; applied: string }>();
   const attrState = new WeakMap<Element, Record<string, { original: string; applied: string }>>();
   const applyPhrases = (index: number): void => {
     document.querySelectorAll<HTMLElement>(textTargets).forEach((el) => {
@@ -499,6 +501,18 @@ interface Window {
       const next = index < 0 ? original : options[index];
       if (el.innerHTML !== next) el.innerHTML = next;
       textState.set(el, { original, applied: el.innerHTML });
+    });
+    document.querySelectorAll<HTMLElement>(".dashboard-welcome h1").forEach((heading) => {
+      const node = heading.firstChild;
+      if (!(node instanceof Text)) return;
+      const record = directTextState.get(node);
+      const current = node.textContent ?? "";
+      const original = record && current === record.applied ? record.original : current;
+      const options = phrases[original.trim()];
+      if (!options) return;
+      const next = index < 0 ? original : options[index];
+      if (current !== next) node.textContent = next;
+      directTextState.set(node, { original, applied: next });
     });
     document.querySelectorAll<HTMLElement>("[aria-label], [title], [placeholder], img[alt]").forEach((el) => {
       if (handled.has(el)) return;
