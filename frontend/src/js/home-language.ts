@@ -4,7 +4,20 @@ interface Window {
 }
 
 (() => {
-  const picker = document.querySelector<HTMLSelectElement>("#home-language");
+  let picker = document.querySelector<HTMLSelectElement>("#home-language");
+  if (!picker) {
+    const host = document.querySelector<HTMLElement>(".auth-actions, .dashboard-actions");
+    if (host) {
+      const wrapper = document.createElement("label");
+      wrapper.className = "language-picker";
+      wrapper.innerHTML = '<span>Language</span><select id="home-language" aria-label="Language"><option value="en">English</option><option value="ja">日本語</option><option value="ko">한국어</option><option value="zh">简体中文</option><option value="vi">Tiếng Việt</option><option value="de">Deutsch</option><option value="es">Español</option></select>';
+      host.prepend(wrapper);
+      picker = wrapper.querySelector<HTMLSelectElement>("select");
+      const style = document.createElement("style");
+      style.textContent = ".language-picker{display:inline-flex;align-items:center;gap:7px;font-size:12px;color:inherit}.language-picker select{max-width:132px;padding:7px 9px;border:1px solid currentColor;border-radius:4px;background:transparent;color:inherit;font:inherit}.language-picker option{color:#171717;background:#fff}@media(max-width:560px){.language-picker span{display:none}.language-picker select{max-width:112px}}";
+      document.head.append(style);
+    }
+  }
   if (!picker) return;
   const languages = ["ja", "ko", "zh", "vi", "de", "es"] as const;
   type Language = typeof languages[number];
@@ -203,9 +216,77 @@ interface Window {
     "YOUR PHOTOGRAPHY, YOUR RIGHTS": T("あなたの写真、あなたの権利","당신의 사진, 당신의 권리","您的摄影，您的权利","ẢNH CỦA BẠN, QUYỀN CỦA BẠN","IHRE FOTOGRAFIE, IHRE RECHTE","TU FOTOGRAFÍA, TUS DERECHOS"),
     "Clear permissions. Proper recognition.": T("明確な許可。適切なクレジット。","명확한 허가. 올바른 표기.","清晰的授权，恰当的署名。","Quyền sử dụng rõ ràng. Ghi công đúng cách.","Klare Rechte. Angemessene Anerkennung.","Permisos claros. Reconocimiento adecuado."),
     "Uploading or submitting a photograph does not by itself transfer copyright or grant publication rights. Any acquisition or publication arrangement must be clearly agreed.": T("写真をアップロードまたは提出するだけでは、著作権の譲渡や出版権の付与にはなりません。購入や出版に関する取り決めは明確に合意される必要があります。","사진을 업로드하거나 제출하는 것만으로 저작권이 이전되거나 출판 권리가 부여되지는 않습니다. 인수 또는 출판 합의는 명확히 이루어져야 합니다.","仅上传或提交照片本身并不转让版权，也不授予出版权。任何收购或出版安排都必须明确约定。","Việc tải lên hoặc gửi ảnh tự nó không chuyển giao bản quyền hay cấp quyền xuất bản. Mọi thỏa thuận mua hoặc xuất bản phải được thống nhất rõ ràng.","Das Hochladen oder Einreichen eines Fotos überträgt für sich genommen weder das Urheberrecht noch Veröffentlichungsrechte. Jede Ankaufs- oder Veröffentlichungsvereinbarung muss klar vereinbart werden.","Subir o enviar una fotografía no transfiere por sí solo los derechos de autor ni concede derechos de publicación. Cualquier acuerdo de adquisición o publicación debe pactarse de forma clara."),
+    // Authentication and workspace interface
+    "Back to home": T("ホームに戻る","홈으로 돌아가기","返回首页","Quay lại trang chủ","Zur Startseite","Volver al inicio"),
+    "Back to website": T("ウェブサイトに戻る","웹사이트로 돌아가기","返回网站","Quay lại trang web","Zur Website","Volver al sitio web"),
+    "Sign out": T("ログアウト","로그아웃","退出登录","Đăng xuất","Abmelden","Cerrar sesión"),
+    "Your workspace": T("ワークスペース","내 작업 공간","您的工作空间","Không gian làm việc","Ihr Arbeitsbereich","Tu espacio de trabajo"),
+    "Overview": T("概要","개요","概览","Tổng quan","Übersicht","Resumen"),
+    "Account": T("アカウント","계정","账户","Tài khoản","Konto","Cuenta"),
+    "Portfolio": T("ポートフォリオ","포트폴리오","作品集","Danh mục","Portfolio","Portafolio"),
+    "Upload": T("アップロード","업로드","上传","Tải lên","Hochladen","Subir"),
+    "Collections": T("コレクション","컬렉션","合集","Bộ sưu tập","Kollektionen","Colecciones"),
+    "Submit work": T("作品を提出","작품 제출","提交作品","Gửi tác phẩm","Arbeit einreichen","Enviar trabajo"),
+    "Submission history": T("提出履歴","제출 내역","投稿记录","Lịch sử gửi","Einreichungsverlauf","Historial de envíos"),
+    "Wallet": T("ウォレット","지갑","钱包","Ví","Wallet","Cartera"),
+    "Acquisitions": T("購入","인수","收购","Mua tác phẩm","Ankäufe","Adquisiciones"),
+    "Publications": T("出版物","출판물","出版物","Ấn phẩm","Veröffentlichungen","Publicaciones"),
+    "Partnership": T("パートナーシップ","파트너십","合作伙伴关系","Đối tác","Partnerschaft","Colaboración"),
+    "Welcome back,": T("おかえりなさい、","다시 오셨군요,","欢迎回来，","Chào mừng trở lại,","Willkommen zurück,","Te damos la bienvenida,"),
+    "Your photography workspace at a glance.": T("写真ワークスペースの概要。","사진 작업 공간을 한눈에 확인하세요.","快速查看您的摄影工作空间。","Tổng quan không gian làm việc nhiếp ảnh của bạn.","Ihr Fotografie-Arbeitsbereich auf einen Blick.","Tu espacio de fotografía de un vistazo."),
+    "Add photographs": T("写真を追加","사진 추가","添加照片","Thêm ảnh","Fotos hinzufügen","Añadir fotografías"),
+    "View portfolio": T("ポートフォリオを見る","포트폴리오 보기","查看作品集","Xem danh mục","Portfolio ansehen","Ver portafolio"),
+    "Photographs": T("写真","사진","照片","Ảnh","Fotografien","Fotografías"),
+    "Collections": T("コレクション","컬렉션","合集","Bộ sưu tập","Kollektionen","Colecciones"),
+    "Submissions": T("提出","제출","投稿","Bài gửi","Einreichungen","Envíos"),
+    "Pending": T("保留中","대기 중","待处理","Đang chờ","Ausstehend","Pendiente"),
+    "In review": T("審査中","검토 중","审核中","Đang xét duyệt","In Prüfung","En revisión"),
+    "Accepted": T("承認済み","승인됨","已接受","Đã chấp nhận","Angenommen","Aceptado"),
+    "Rejected": T("却下","거절됨","已拒绝","Bị từ chối","Abgelehnt","Rechazado"),
+    "PARTNER PROGRESS": T("パートナーの進捗","파트너 진행 상황","合作伙伴进度","TIẾN ĐỘ ĐỐI TÁC","PARTNERFORTSCHRITT","PROGRESO DE COLABORACIÓN"),
+    "NON-PARTNER PROGRESS": T("非パートナーの進捗","비파트너 진행 상황","非合作伙伴进度","TIẾN ĐỘ KHÔNG PHẢI ĐỐI TÁC","FORTSCHRITT OHNE PARTNERSCHAFT","PROGRESO SIN COLABORACIÓN"),
+    "ACCOUNT DETAILS": T("アカウント詳細","계정 정보","账户详情","CHI TIẾT TÀI KHOẢN","KONTODETAILS","DATOS DE LA CUENTA"),
+    "Account details": T("アカウント詳細","계정 정보","账户详情","Chi tiết tài khoản","Kontodetails","Datos de la cuenta"),
+    "Save changes": T("変更を保存","변경 사항 저장","保存更改","Lưu thay đổi","Änderungen speichern","Guardar cambios"),
+    "Save": T("保存","저장","保存","Lưu","Speichern","Guardar"),
+    "Cancel": T("キャンセル","취소","取消","Hủy","Abbrechen","Cancelar"),
+    "Refresh": T("更新","새로고침","刷新","Làm mới","Aktualisieren","Actualizar"),
+    "AGENT WORKSPACE": T("エージェントワークスペース","에이전트 작업 공간","代理工作空间","KHÔNG GIAN ĐẠI DIỆN","AGENTEN-ARBEITSBEREICH","ESPACIO DEL AGENTE"),
+    "Connect photographers with opportunities and follow your referral activity.": T("写真家を機会につなぎ、紹介活動を確認できます。","사진가에게 기회를 연결하고 추천 활동을 확인하세요.","为摄影师对接机会并跟踪您的推荐活动。","Kết nối nhiếp ảnh gia với cơ hội và theo dõi hoạt động giới thiệu.","Verbinden Sie Fotografen mit Möglichkeiten und verfolgen Sie Ihre Empfehlungen.","Conecta a fotógrafos con oportunidades y sigue tu actividad de referidos."),
+    "Referrals": T("紹介","추천","推荐","Giới thiệu","Empfehlungen","Referencias"),
+    "View referral activity": T("紹介活動を見る","추천 활동 보기","查看推荐活动","Xem hoạt động giới thiệu","Empfehlungsaktivität ansehen","Ver actividad de referencias"),
+    "View your agent code": T("エージェントコードを見る","에이전트 코드 보기","查看代理代码","Xem mã đại diện","Agentencode ansehen","Ver tu código de agente"),
+    "PLATFORM ADMINISTRATION": T("プラットフォーム管理","플랫폼 관리","平台管理","QUẢN TRỊ NỀN TẢNG","PLATTFORMVERWALTUNG","ADMINISTRACIÓN DE LA PLATAFORMA"),
+    "Photographers and agents": T("写真家とエージェント","사진가 및 에이전트","摄影师和代理","Nhiếp ảnh gia và đại diện","Fotografen und Agenten","Fotógrafos y agentes"),
+    "Submission review": T("提出物の審査","제출물 검토","投稿审核","Xét duyệt bài gửi","Einreichungsprüfung","Revisión de envíos"),
+    "Partnership review": T("パートナーシップ審査","파트너십 검토","合作伙伴审核","Xét duyệt đối tác","Partnerschaftsprüfung","Revisión de colaboraciones"),
+    "Withdrawals": T("出金","출금","提现","Rút tiền","Auszahlungen","Retiros"),
+    "Partnership settings": T("パートナーシップ設定","파트너십 설정","合作伙伴设置","Cài đặt đối tác","Partnerschaftseinstellungen","Configuración de colaboración"),
+    "Review submissions, manage acquisitions and oversee publications.": T("提出物を審査し、購入を管理し、出版物を監督します。","제출물을 검토하고 인수를 관리하며 출판물을 감독하세요.","审核投稿、管理收购并监督出版。","Xét duyệt bài gửi, quản lý việc mua tác phẩm và giám sát xuất bản.","Prüfen Sie Einreichungen, verwalten Sie Ankäufe und betreuen Sie Veröffentlichungen.","Revisa envíos, gestiona adquisiciones y supervisa publicaciones."),
+    "Email address": T("メールアドレス","이메일 주소","电子邮箱","Địa chỉ email","E-Mail-Adresse","Correo electrónico"),
+    "Password": T("パスワード","비밀번호","密码","Mật khẩu","Passwort","Contraseña"),
+    "Forgot your password?": T("パスワードをお忘れですか？","비밀번호를 잊으셨나요?","忘记密码？","Quên mật khẩu?","Passwort vergessen?","¿Olvidaste tu contraseña?"),
+    "Continue": T("続行","계속","继续","Tiếp tục","Weiter","Continuar"),
+    "New here?": T("初めてですか？","처음이신가요?","新用户？","Bạn mới ở đây?","Neu hier?","¿Eres nuevo?"),
+    "Full name": T("氏名","성명","全名","Họ và tên","Vollständiger Name","Nombre completo"),
+    "Photographer / studio name": T("写真家 / スタジオ名","사진가 / 스튜디오 이름","摄影师 / 工作室名称","Tên nhiếp ảnh gia / studio","Fotografen- / Studioname","Nombre del fotógrafo / estudio"),
+    "Photographer referral code": T("写真家紹介コード","사진가 추천 코드","摄影师推荐代码","Mã giới thiệu nhiếp ảnh gia","Fotografen-Empfehlungscode","Código de referencia del fotógrafo"),
+    "Agent referral code": T("エージェント紹介コード","에이전트 추천 코드","代理推荐代码","Mã giới thiệu đại diện","Agenten-Empfehlungscode","Código de referencia del agente"),
+    "Create your photographer account.": T("写真家アカウントを作成します。","사진가 계정을 만드세요.","创建您的摄影师账户。","Tạo tài khoản nhiếp ảnh gia của bạn.","Erstellen Sie Ihr Fotografenkonto.","Crea tu cuenta de fotógrafo."),
+    "Agent accounts are created by Visora administrators.": T("エージェントアカウントはVisora管理者が作成します。","에이전트 계정은 Visora 관리자가 생성합니다.","代理账户由 Visora 管理员创建。","Tài khoản đại diện do quản trị viên Visora tạo.","Agentenkonten werden von Visora-Administratoren erstellt.","Las cuentas de agente las crean los administradores de Visora."),
+    "Create account": T("アカウントを作成","계정 만들기","创建账户","Tạo tài khoản","Konto erstellen","Crear cuenta"),
+    "Already registered?": T("すでに登録済みですか？","이미 등록하셨나요?","已经注册？","Đã đăng ký?","Bereits registriert?","¿Ya te registraste?"),
+    "ACCOUNT RECOVERY": T("アカウント復旧","계정 복구","账户恢复","KHÔI PHỤC TÀI KHOẢN","KONTO-WIEDERHERSTELLUNG","RECUPERACIÓN DE CUENTA"),
+    "Reset password.": T("パスワードをリセット。","비밀번호 재설정.","重置密码。","Đặt lại mật khẩu.","Passwort zurücksetzen.","Restablecer contraseña."),
+    "Choose a new password for your account.": T("アカウントの新しいパスワードを設定してください。","계정의 새 비밀번호를 선택하세요.","为您的账户设置新密码。","Chọn mật khẩu mới cho tài khoản của bạn.","Wählen Sie ein neues Passwort für Ihr Konto.","Elige una nueva contraseña para tu cuenta."),
+    "New password": T("新しいパスワード","새 비밀번호","新密码","Mật khẩu mới","Neues Passwort","Nueva contraseña"),
+    "Confirm new password": T("新しいパスワードを確認","새 비밀번호 확인","确认新密码","Xác nhận mật khẩu mới","Neues Passwort bestätigen","Confirmar nueva contraseña"),
+    "Update password": T("パスワードを更新","비밀번호 업데이트","更新密码","Cập nhật mật khẩu","Passwort aktualisieren","Actualizar contraseña"),
+    "Back to sign in": T("ログインに戻る","로그인으로 돌아가기","返回登录","Quay lại đăng nhập","Zur Anmeldung","Volver a iniciar sesión"),
+
   };
   const normalise = (html: string): string => html.replace(/<br\s*\/?>/gi, " ").replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
-  const textTargets = "main :is(h1,h2,h3,p,a,span,figcaption,button,label), .site-footer a";
+  const textTargets = "main :is(h1,h2,h3,h4,p,a,span,figcaption,button,label,small,strong,th,td,li,summary,legend,option), .site-footer a";
   const textState = new WeakMap<Element, { original: string; applied: string }>();
   const attrState = new WeakMap<Element, Record<string, { original: string; applied: string }>>();
   const applyPhrases = (index: number): void => {
@@ -327,14 +408,12 @@ interface Window {
   } catch (error) { console.warn("Language preference could not be read.", error); }
   new MutationObserver(translateTheme).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
   // Content that main.ts loads later (for example the public gallery) is translated as it arrives.
-  const dynamicRoots = document.querySelectorAll("#public-gallery-status, #public-gallery");
-  if (dynamicRoots.length) {
-    const dynamicObserver = new MutationObserver(() => {
-      dynamicObserver.disconnect();
-      applyPhrases(languages.indexOf(picker.value as Language));
-      dynamicRoots.forEach((root) => dynamicObserver.observe(root, { childList: true, characterData: true, subtree: true }));
-    });
-    dynamicRoots.forEach((root) => dynamicObserver.observe(root, { childList: true, characterData: true, subtree: true }));
-  }
+  // Re-apply translations to content inserted by the authenticated workspaces and public APIs.
+  const dynamicObserver = new MutationObserver(() => {
+    dynamicObserver.disconnect();
+    applyPhrases(languages.indexOf(picker.value as Language));
+    if (document.body) dynamicObserver.observe(document.body, { childList: true, characterData: true, subtree: true });
+  });
+  if (document.body) dynamicObserver.observe(document.body, { childList: true, characterData: true, subtree: true });
   document.addEventListener("DOMContentLoaded", translateTheme);
 })();
