@@ -237,7 +237,6 @@ interface Window {
     "Add photographs": T("写真を追加","사진 추가","添加照片","Thêm ảnh","Fotos hinzufügen","Añadir fotografías"),
     "View portfolio": T("ポートフォリオを見る","포트폴리오 보기","查看作品集","Xem danh mục","Portfolio ansehen","Ver portafolio"),
     "Photographs": T("写真","사진","照片","Ảnh","Fotografien","Fotografías"),
-    "Collections": T("コレクション","컬렉션","合集","Bộ sưu tập","Kollektionen","Colecciones"),
     "Submissions": T("提出","제출","投稿","Bài gửi","Einreichungen","Envíos"),
     "Pending": T("保留中","대기 중","待处理","Đang chờ","Ausstehend","Pendiente"),
     "In review": T("審査中","검토 중","审核中","Đang xét duyệt","In Prüfung","En revisión"),
