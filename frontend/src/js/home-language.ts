@@ -514,8 +514,8 @@ interface Window {
         const phrase = original.trim();
         const options = phrases[phrase];
         if (!options) return;
-        const leading = original.match(/^\\s*/)?.[0] ?? "";
-        const trailing = original.match(/\\s*$/)?.[0] ?? "";
+        const leading = original.match(/^\s*/)?.[0] ?? "";
+        const trailing = original.match(/\s*$/)?.[0] ?? "";
         const next = `${leading}${index < 0 ? phrase : options[index]}${trailing}`;
         if (current !== next) child.textContent = next;
         directTextState.set(child, { original, applied: next });
