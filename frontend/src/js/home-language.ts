@@ -487,16 +487,15 @@ interface Window {
 
   };
   const normalise = (html: string): string => html.replace(/<br\s*\/?>/gi, " ").replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
-  const textTargets = "main :is(h1,h2,h3,h4,p,a,span,figcaption,button,label,small,strong,th,td,li,summary,legend,option), main [role=status], main [aria-live], .auth-header .auth-home-link span, .dashboard-header .dashboard-actions > a:not(.brand-logo), .dashboard-header .dashboard-actions > button:not([data-theme-toggle]), .site-footer a";
+  const textTargets = "main :is(h1,h2,h3,h4,p,a,span,em,figcaption,button,label,small,strong,th,td,li,summary,legend,option), main [role=status], main [aria-live], .auth-header .auth-home-link span, .dashboard-header .dashboard-actions > a:not(.brand-logo), .dashboard-header .dashboard-actions > button:not([data-theme-toggle]), .site-footer a";
   const textState = new WeakMap<Element, { original: string; applied: string }>();
   const directTextState = new WeakMap<Text, { original: string; applied: string }>();
   const attrState = new WeakMap<Element, Record<string, { original: string; applied: string }>>();
   const applyPhrases = (index: number): void => {
     document.querySelectorAll<HTMLElement>(textTargets).forEach((el) => {
       if (handled.has(el) || el.hasAttribute("data-carousel-status") || el.closest("[data-carousel-status]")) return;
-      // Keep form controls and inline icons intact; translate their direct text nodes below.
-      if (el.tagName === "LABEL" && el.querySelector("input, select, textarea, button")) return;
-      if (el.children.length > 0 && (el.tagName === "A" || el.tagName === "BUTTON")) return;
+      // Keep nested markup, form controls, and inline icons intact.
+      if (el.children.length > 0) return;
       const record = textState.get(el);
       const original = record && el.innerHTML === record.applied ? record.original : el.innerHTML;
       const options = phrases[normalise(original)];
@@ -505,7 +504,7 @@ interface Window {
       if (el.innerHTML !== next) el.innerHTML = next;
       textState.set(el, { original, applied: el.innerHTML });
     });
-    document.querySelectorAll<HTMLElement>(".dashboard-welcome h1, label").forEach((element) => {
+    document.querySelectorAll<HTMLElement>(textTargets).forEach((element) => {
       Array.from(element.childNodes).forEach((child) => {
         if (!(child instanceof Text)) return;
         const record = directTextState.get(child);
