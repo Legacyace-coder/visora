@@ -282,6 +282,47 @@ interface Window {
     "New password": T("新しいパスワード","새 비밀번호","新密码","Mật khẩu mới","Neues Passwort","Nueva contraseña"),
     "Confirm new password": T("新しいパスワードを確認","새 비밀번호 확인","确认新密码","Xác nhận mật khẩu mới","Neues Passwort bestätigen","Confirmar nueva contraseña"),
     "Update password": T("パスワードを更新","비밀번호 업데이트","更新密码","Cập nhật mật khẩu","Passwort aktualisieren","Actualizar contraseña"),
+
+    "Sign in | Visora": T("ログイン | Visora","로그인 | Visora","登录 | Visora","Đăng nhập | Visora","Anmelden | Visora","Iniciar sesión | Visora"),
+    "Create an account | Visora": T("アカウント作成 | Visora","계정 만들기 | Visora","创建账户 | Visora","Tạo tài khoản | Visora","Konto erstellen | Visora","Crear cuenta | Visora"),
+    "Reset password | Visora": T("パスワード再設定 | Visora","비밀번호 재설정 | Visora","重置密码 | Visora","Đặt lại mật khẩu | Visora","Passwort zurücksetzen | Visora","Restablecer contraseña | Visora"),
+    "Photographer workspace | Visora": T("写真家ワークスペース | Visora","사진가 작업 공간 | Visora","摄影师工作空间 | Visora","Không gian nhiếp ảnh gia | Visora","Fotografen-Arbeitsbereich | Visora","Espacio del fotógrafo | Visora"),
+    "Agent workspace | Visora": T("エージェントワークスペース | Visora","에이전트 작업 공간 | Visora","代理工作空间 | Visora","Không gian đại diện | Visora","Agenten-Arbeitsbereich | Visora","Espacio del agente | Visora"),
+    "Administration | Visora": T("管理 | Visora","관리 | Visora","管理后台 | Visora","Quản trị | Visora","Verwaltung | Visora","Administración | Visora"),
+    "Clients | Visora": T("クライアント | Visora","고객 | Visora","客户 | Visora","Khách hàng | Visora","Kunden | Visora","Clientes | Visora"),
+    "OUR CLIENTS": T("クライアント","고객","我们的客户","KHÁCH HÀNG","UNSERE KUNDEN","NUESTROS CLIENTES"),
+    "The companies": T("企業","기업","合作企业","Các công ty","Die Unternehmen","Las empresas"),
+    "we work with.": T("私たちのパートナー。","함께하는 기업.","与我们合作的企业。","chúng tôi hợp tác.","mit denen wir arbeiten.","con las que trabajamos."),
+    "Stills": T("Stills","Stills","Stills","Stills","Stills","Stills"),
+    "Kintzing": T("Kintzing","Kintzing","Kintzing","Kintzing","Kintzing","Kintzing"),
+    "Wirestock": T("Wirestock","Wirestock","Wirestock","Wirestock","Wirestock","Wirestock"),
+    "Lummi": T("Lummi","Lummi","Lummi","Lummi","Lummi","Lummi"),
+    "soona": T("soona","soona","soona","soona","soona","soona"),
+    "Ocus": T("Ocus","Ocus","Ocus","Ocus","Ocus","Ocus"),
+    "Smiler": T("Smiler","Smiler","Smiler","Smiler","Smiler","Smiler"),
+    "clients": T("クライアント","고객","客户","khách hàng","Kunden","clientes"),
+    "sectors": T("分野","분야","行业","lĩnh vực","Bereiche","sectores"),
+    "countries and regions": T("国と地域","국가 및 지역","国家和地区","quốc gia và khu vực","Länder und Regionen","países y regiones"),
+    "LICENSING & DISTRIBUTION PLATFORMS": T("ライセンス・配信プラットフォーム","라이선스 및 배포 플랫폼","授权与发行平台","NỀN TẢNG CẤP PHÉP & PHÂN PHỐI","LIZENZ- UND DISTRIBUTIONSPLATTFORMEN","PLATAFORMAS DE LICENCIAS Y DISTRIBUCIÓN"),
+    "Where photography is licensed and distributed.": T("写真のライセンスと配信を行う場所。","사진 라이선스 및 배포가 이루어지는 곳.","摄影授权与发行的平台。","Nơi cấp phép và phân phối nhiếp ảnh.","Wo Fotografie lizenziert und vertrieben wird.","Donde se licencia y distribuye la fotografía."),
+    "Where brands commission custom photography.": T("ブランドが撮影を依頼する場所。","브랜드가 맞춤 사진을 의뢰하는 곳.","品牌委托定制摄影的平台。","Nơi thương hiệu đặt chụp ảnh riêng.","Wo Marken individuelle Fotografie beauftragen.","Donde las marcas encargan fotografía personalizada."),
+    "CASE STUDIES": T("事例紹介","사례 연구","案例研究","NGHIÊN CỨU ĐIỂN HÌNH","FALLSTUDIEN","CASOS DE ESTUDIO"),
+    "Inside our client work.": T("クライアントとの取り組み。","고객 프로젝트 살펴보기.","深入了解我们的客户项目。","Khám phá các dự án khách hàng.","Einblick in unsere Kundenprojekte.","Conoce nuestro trabajo con clientes."),
+    "Read the case study": T("事例を読む","사례 보기","阅读案例","Đọc nghiên cứu điển hình","Fallstudie lesen","Leer el caso de estudio"),
+    "United States · Licensing platform": T("米国 · ライセンスプラットフォーム","미국 · 라이선스 플랫폼","美国 · 授权平台","Hoa Kỳ · Nền tảng cấp phép","USA · Lizenzplattform","Estados Unidos · Plataforma de licencias"),
+    "United Kingdom · Artist agency and licensing library": T("英国 · アーティストエージェンシー・ライセンスライブラリ","영국 · 아티스트 에이전시 및 라이선스 라이브러리","英国 · 艺术家代理与授权图库","Vương quốc Anh · Đại lý nghệ sĩ và thư viện cấp phép","Vereinigtes Königreich · Künstleragentur und Lizenzbibliothek","Reino Unido · Agencia de artistas y biblioteca de licencias"),
+    "United States · Distribution platform": T("米国 · 配信プラットフォーム","미국 · 배포 플랫폼","美国 · 分发平台","Hoa Kỳ · Nền tảng phân phối","USA · Vertriebsplattform","Estados Unidos · Plataforma de distribución"),
+    "Global · Visual platform": T("グローバル · ビジュアルプラットフォーム","글로벌 · 비주얼 플랫폼","全球 · 视觉平台","Toàn cầu · Nền tảng hình ảnh","Global · Visuelle Plattform","Global · Plataforma visual"),
+    "United States · Virtual content studio": T("米国 · バーチャルコンテンツスタジオ","미국 · 가상 콘텐츠 스튜디오","美国 · 虚拟内容工作室","Hoa Kỳ · Studio nội dung trực tuyến","USA · Virtuelles Content-Studio","Estados Unidos · Estudio de contenido virtual"),
+    "France · Commissioned shoot platform": T("フランス · 撮影依頼プラットフォーム","프랑스 · 촬영 의뢰 플랫폼","法国 · 委托拍摄平台","Pháp · Nền tảng đặt chụp","Frankreich · Plattform für Auftragsfotografie","Francia · Plataforma de sesiones por encargo"),
+    "Netherlands · Photography marketplace": T("オランダ · 写真マーケットプレイス","네덜란드 · 사진 마켓플레이스","荷兰 · 摄影市场","Hà Lan · Thị trường nhiếp ảnh","Niederlande · Fotografie-Marktplatz","Países Bajos · Mercado de fotografía"),
+    "Show password": T("パスワードを表示","비밀번호 표시","显示密码","Hiện mật khẩu","Passwort anzeigen","Mostrar contraseña"),
+    "Hide password": T("パスワードを隠す","비밀번호 숨기기","隐藏密码","Ẩn mật khẩu","Passwort verbergen","Ocultar contraseña"),
+    "Loading human verification...": T("本人確認を読み込み中…","사람 확인을 불러오는 중…","正在加载人工验证…","Đang tải xác minh người dùng…","Menschliche Verifizierung wird geladen…","Cargando verificación humana…"),
+    "Create account →": T("アカウントを作成 →","계정 만들기 →","创建账户 →","Tạo tài khoản →","Konto erstellen →","Crear cuenta →"),
+    "Continue →": T("続行 →","계속 →","继续 →","Tiếp tục →","Weiter →","Continuar →"),
+    "Both referral codes are optional. If provided, they will be verified against existing accounts. If you enter an agent code, that agent can see your display name and aggregate referral submission statistics.": T("紹介コードはどちらも任意です。入力された場合は既存アカウントと照合されます。エージェントコードを入力すると、そのエージェントは表示名と紹介投稿の集計統計を確認できます。","두 추천 코드는 모두 선택 사항이며 입력 시 기존 계정과 확인됩니다. 에이전트 코드를 입력하면 해당 에이전트가 표시 이름과 추천 제출 통계를 볼 수 있습니다.","两个推荐代码均为可选项。填写后将与现有账户核验。若填写代理代码，该代理可查看您的显示名称及汇总推荐投稿统计。","Cả hai mã giới thiệu đều không bắt buộc. Nếu nhập, mã sẽ được xác minh với tài khoản hiện có. Nếu nhập mã đại diện, người đó có thể xem tên hiển thị và thống kê tổng hợp bài gửi được giới thiệu.","Beide Empfehlungscodes sind optional und werden bei Angabe mit bestehenden Konten abgeglichen. Mit einem Agentencode kann der Agent Ihren Anzeigenamen und zusammengefasste Einreichungsstatistiken sehen.","Ambos códigos son opcionales y, si se facilitan, se verificarán con cuentas existentes. Si introduces un código de agente, podrá ver tu nombre visible y estadísticas agregadas de envíos referidos."),
+    "Search agent number / agent code": T("代理人番号 / 代理人コードを検索","에이전트 번호 / 코드 검색","搜索代理编号 / 代理代码","Tìm số / mã đại diện","Agentennummer / Agentencode suchen","Buscar número / código de agente"),
     "Back to sign in": T("ログインに戻る","로그인으로 돌아가기","返回登录","Quay lại đăng nhập","Zur Anmeldung","Volver a iniciar sesión"),
 
   };
@@ -300,10 +341,10 @@ interface Window {
       if (el.innerHTML !== next) el.innerHTML = next;
       textState.set(el, { original, applied: el.innerHTML });
     });
-    document.querySelectorAll<HTMLElement>("[aria-label], img[alt]").forEach((el) => {
+    document.querySelectorAll<HTMLElement>("[aria-label], [title], [placeholder], img[alt]").forEach((el) => {
       if (handled.has(el)) return;
       const states = attrState.get(el) ?? {};
-      ["aria-label", "alt"].forEach((attribute) => {
+      ["aria-label", "alt", "title", "placeholder"].forEach((attribute) => {
         const current = el.getAttribute(attribute);
         if (current === null) return;
         const record = states[attribute];
@@ -356,6 +397,21 @@ interface Window {
     applyPhrases(index);
     const heading = phrases[originalTitle];
     if (heading) document.title = index < 0 ? originalTitle : heading[index];
+    document.querySelectorAll<HTMLElement>("[placeholder], [title], [aria-label]").forEach((el) => {
+      const states = attrState.get(el) ?? {};
+      ["placeholder", "title", "aria-label"].forEach((attribute) => {
+        const current = el.getAttribute(attribute);
+        if (current === null) return;
+        const record = states[attribute];
+        const original = record && current === record.applied ? record.original : current;
+        const translated = phrases[original];
+        if (!translated) return;
+        const next = index < 0 ? original : translated[index];
+        if (current !== next) el.setAttribute(attribute, next);
+        states[attribute] = { original, applied: next };
+      });
+      attrState.set(el, states);
+    });
     const menuToggle = document.querySelector<HTMLElement>("[data-menu-toggle]");
     if (menuToggle) menuToggle.setAttribute("aria-label", window.siteMenuLabel!(menuToggle.getAttribute("aria-expanded") === "true"));
     document.documentElement.lang = index < 0 ? "en" : languages[index];
