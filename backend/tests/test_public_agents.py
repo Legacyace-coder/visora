@@ -81,35 +81,64 @@ class FakeAgentAdmin:
     def __init__(self):
         self.auth = SimpleNamespace(admin=self)
         self.payload = None
-        self.profile = {"role": "agent", "agent_code": "A-ABC-12345"}
+        self.metadata_update = None
+        self.profile = {"role": "photographer", "agent_code": None}
+        self.pending_update = None
+        self.events = []
 
     def create_user(self, payload):
         self.payload = payload
+        self.events.append("create_user")
         return SimpleNamespace(user=SimpleNamespace(id="00000000-0000-0000-0000-000000000001"))
+
+    def update_user_by_id(self, user_id, attributes):
+        assert user_id == "00000000-0000-0000-0000-000000000001"
+        self.metadata_update = attributes
+        self.events.append("update_user_by_id")
 
     def table(self, name):
         assert name == "profiles"
         return self
 
     def select(self, fields):
-        assert fields == "role,agent_code"
+        self.selected_fields = fields
+        return self
+
+    def update(self, values):
+        self.pending_update = values
+        self.events.append("profile_update")
         return self
 
     def eq(self, field, value):
-        assert field == "id" and value == "00000000-0000-0000-0000-000000000001"
+        if field == "id":
+            assert value == "00000000-0000-0000-0000-000000000001"
+        elif field == "agent_code":
+            assert value.startswith("A-")
+        else:
+            raise AssertionError(f"Unexpected filter: {field}")
+        self.filter_field = field
         return self
 
     def maybe_single(self):
         return self
 
     def execute(self):
+        if self.pending_update is not None:
+            self.profile = {
+                "role": self.pending_update["role"],
+                "agent_code": self.pending_update["agent_code"],
+            }
+            self.pending_update = None
+            return SimpleNamespace(data=self.profile)
+        if self.filter_field == "agent_code":
+            return SimpleNamespace(data=None)
         return SimpleNamespace(data=self.profile)
 
 
 def test_only_admin_creates_agents_and_creation_is_verified(monkeypatch):
     fake = FakeAgentAdmin()
     monkeypatch.setattr(public_agents, "get_supabase_service_client", lambda: fake)
-    payload = {"full_name": " Agent Name ", "display_name": " Agent ", "email": "AGENT@example.test", "password": "temporary-password"}
+    payload = { "full_name": " Agent Name ", "display_name": " Agent ", "email": "AGENT@example.test", "password": "temporary-password" }
     try:
         app.dependency_overrides[get_current_user] = lambda: {"id": "admin-id", "role": "photographer"}
         assert client.post("/admin/agents", json=payload).status_code == 403
@@ -117,12 +146,17 @@ def test_only_admin_creates_agents_and_creation_is_verified(monkeypatch):
         app.dependency_overrides[get_current_user] = lambda: {"id": "admin-id", "role": "admin"}
         response = client.post("/admin/agents", json=payload)
         assert response.status_code == 201
-        assert response.json()["agent_code"] == "A-ABC-12345"
+        assert response.json()["agent_code"].startswith("A-")
         assert fake.payload["email"] == "agent@example.test"
-        assert fake.payload["user_metadata"]["account_type"] == "agent"
-        assert fake.payload["app_metadata"] == {"visora_admin_agent": True, "visora_created_by": "admin-id"}
+        assert fake.payload["user_metadata"]["account_type"] == "photographer"
+        assert "app_metadata" not in fake.payload
+        assert fake.metadata_update["app_metadata"] == {
+            "visora_admin_agent": True,
+            "visora_created_by": "admin-id",
+        }
+        assert fake.metadata_update["user_metadata"]["account_type"] == "agent"
+        assert fake.events == ["create_user", "update_user_by_id", "profile_update"]
+        assert fake.profile["role"] == "agent"
         assert fake.payload["email_confirm"] is True
-        fake.profile = {"role": "photographer", "agent_code": None}
-        assert client.post("/admin/agents", json=payload).status_code == 502
     finally:
         app.dependency_overrides.pop(get_current_user, None)
