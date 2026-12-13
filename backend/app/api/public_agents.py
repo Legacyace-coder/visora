@@ -3,7 +3,7 @@ import binascii
 from io import BytesIO
 import logging
 import re
-from uuid import UUID
+from uuid import UUID, uuid4
 
 from fastapi import APIRouter, Depends, HTTPException, Response
 from PIL import Image, ImageOps
@@ -51,13 +51,18 @@ def create_agent(payload: AgentCreation, current_user: dict = Depends(require_ro
         client = get_supabase_service_client()
     except HTTPException as error:
         raise HTTPException(503, "Agent registration is not configured.") from error
+
+    user_id = None
     try:
+        # The auth.users INSERT trigger creates the initial profile synchronously.
+        # Create it as a photographer first so the trusted app_metadata flag can
+        # be set before the profile is promoted to the protected agent role.
         result = client.auth.admin.create_user({
             "email": payload.email,
             "password": payload.password,
             "email_confirm": True,
             "user_metadata": {
-                "account_type": "agent",
+                "account_type": "photographer",
                 "full_name": payload.full_name,
                 "display_name": payload.display_name,
                 "referral_code": None,
@@ -65,20 +70,81 @@ def create_agent(payload: AgentCreation, current_user: dict = Depends(require_ro
                 "referred_by": None,
                 "referred_by_agent": None,
             },
-            "app_metadata": {"visora_admin_agent": True, "visora_created_by": str(current_user["id"])},
         })
         if not result.user:
             raise ValueError("No account returned")
         user_id = str(UUID(str(result.user.id)))
-        profile = client.table("profiles").select("role,agent_code").eq("id", user_id).maybe_single().execute().data
-        if not isinstance(profile, dict) or profile.get("role") != "agent" or not isinstance(profile.get("agent_code"), str) \
-           or not re.fullmatch(r"A-[A-Z0-9]{3}-[A-Z0-9]{5}", profile["agent_code"]):
-            raise ValueError("Agent profile not confirmed")
-    except Exception as error:
-        logger.error("Agent creation could not be confirmed: %s", type(error).__name__)
-        raise HTTPException(502, "Agent creation could not be confirmed. The account may have been created; check accounts before retrying.") from error
-    return {"id": user_id, "agent_code": profile["agent_code"]}
 
+        agent_code = None
+        for _ in range(5):
+            token = uuid4().hex.upper()
+            candidate = f"A-{token[:3]}-{token[3:8]}"
+            existing = (
+                client.table("profiles")
+                .select("id")
+                .eq("agent_code", candidate)
+                .maybe_single()
+                .execute()
+                .data
+            )
+            if not existing:
+                agent_code = candidate
+                break
+        if not agent_code:
+            raise RuntimeError("Could not allocate a unique agent code")
+
+        # app_metadata is server-controlled. Set the marker before changing
+        # profiles.role, because the database trigger checks auth.users metadata.
+        client.auth.admin.update_user_by_id(user_id, {
+            "app_metadata": {
+                "visora_admin_agent": True,
+                "visora_created_by": str(current_user["id"]),
+            },
+            "user_metadata": {
+                "account_type": "agent",
+                "full_name": payload.full_name,
+                "display_name": payload.display_name,
+                "referral_code": None,
+                "agent_code": agent_code,
+                "referred_by": None,
+                "referred_by_agent": None,
+            },
+        })
+
+        promoted = (
+            client.table("profiles")
+            .update({
+                "role": "agent",
+                "referral_code": None,
+                "agent_code": agent_code,
+            })
+            .eq("id", user_id)
+            .select("role,agent_code")
+            .maybe_single()
+            .execute()
+            .data
+        )
+        if not isinstance(promoted, dict) or promoted.get("role") != "agent" or promoted.get("agent_code") != agent_code:
+            raise ValueError("Agent profile promotion was not confirmed")
+
+        profile = (
+            client.table("profiles")
+            .select("role,agent_code")
+            .eq("id", user_id)
+            .maybe_single()
+            .execute()
+            .data
+        )
+        if not isinstance(profile, dict) or profile.get("role") != "agent" or profile.get("agent_code") != agent_code:
+            raise ValueError("Agent profile verification failed")
+    except Exception as error:
+        logger.exception("Admin agent creation failed; user_id=%s", user_id or "not-created")
+        raise HTTPException(
+            502,
+            "Agent creation could not be confirmed. Check the accounts list before retrying.",
+        ) from error
+
+    return {"id": user_id, "agent_code": profile["agent_code"]}
 
 @router.get("/public/agents/{agent_code}")
 def verify_agent(agent_code: str, response: Response):
