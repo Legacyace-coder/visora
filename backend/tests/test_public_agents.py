@@ -122,6 +122,10 @@ class FakeAgentAdmin:
     def maybe_single(self):
         return self
 
+    def limit(self, count):
+        assert count == 1
+        return self
+
     def execute(self):
         if self.pending_update is not None:
             self.profile = {
@@ -129,10 +133,10 @@ class FakeAgentAdmin:
                 "agent_code": self.pending_update["agent_code"],
             }
             self.pending_update = None
-            return SimpleNamespace(data=self.profile)
+            return SimpleNamespace(data=[self.profile])
         if self.filter_field == "agent_code":
-            return SimpleNamespace(data=None)
-        return SimpleNamespace(data=self.profile)
+            return SimpleNamespace(data=[])
+        return SimpleNamespace(data=[self.profile])
 
 
 def test_only_admin_creates_agents_and_creation_is_verified(monkeypatch):
