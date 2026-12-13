@@ -79,15 +79,15 @@ def create_agent(payload: AgentCreation, current_user: dict = Depends(require_ro
         for _ in range(5):
             token = uuid4().hex.upper()
             candidate = f"A-{token[:3]}-{token[3:8]}"
-            existing = (
+            existing_result = (
                 client.table("profiles")
                 .select("id")
                 .eq("agent_code", candidate)
-                .maybe_single()
+                .limit(1)
                 .execute()
-                .data
             )
-            if not existing:
+            existing_rows = existing_result.data or []
+            if not existing_rows:
                 agent_code = candidate
                 break
         if not agent_code:
@@ -120,21 +120,22 @@ def create_agent(payload: AgentCreation, current_user: dict = Depends(require_ro
             })
             .eq("id", user_id)
             .select("role,agent_code")
-            .maybe_single()
             .execute()
             .data
         )
-        if not isinstance(promoted, dict) or promoted.get("role") != "agent" or promoted.get("agent_code") != agent_code:
+        promoted_profile = promoted[0] if isinstance(promoted, list) and promoted else promoted
+        if not isinstance(promoted_profile, dict) or promoted_profile.get("role") != "agent" or promoted_profile.get("agent_code") != agent_code:
             raise ValueError("Agent profile promotion was not confirmed")
 
-        profile = (
+        profile_rows = (
             client.table("profiles")
             .select("role,agent_code")
             .eq("id", user_id)
-            .maybe_single()
+            .limit(1)
             .execute()
             .data
         )
+        profile = profile_rows[0] if isinstance(profile_rows, list) and profile_rows else profile_rows
         if not isinstance(profile, dict) or profile.get("role") != "agent" or profile.get("agent_code") != agent_code:
             raise ValueError("Agent profile verification failed")
     except Exception as error:
