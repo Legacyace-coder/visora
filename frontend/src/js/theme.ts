@@ -60,7 +60,7 @@
     });
   });
   document.addEventListener("DOMContentLoaded", () => {
-    const desktop = window.matchMedia("(min-width: 761px)");
+    const desktop = window.matchMedia("(min-width: 901px)");
     document.querySelectorAll<HTMLElement>(".site-header, .dashboard-header").forEach((header) => {
       const toggle = header.querySelector<HTMLButtonElement>("[data-menu-toggle]");
       if (!toggle) return;
