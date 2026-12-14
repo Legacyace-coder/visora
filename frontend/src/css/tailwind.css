@@ -2735,3 +2735,69 @@ img { max-width: 100%; }
 
 @media (max-width: 900px) { .client-overview { grid-template-columns: 1fr; padding: 32px 7%; } .case-study { padding: 28px 22px; } .case-index { font-size: 64px; } .clients-hero { padding-top: 56px; } .clients-hero-copy { padding: 0 7% 36px; } }
 @media (prefers-reduced-motion: reduce) { .clients-hero::before, .clients-marquee-track, .clients-hero-copy { animation: none; } .clients-marquee { overflow-x: auto; } }
+
+
+/* Workspace mobile account menu */
+.dashboard-menu-toggle { display: none; }
+@media (max-width: 760px) {
+  .dashboard-header {
+    position: relative;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 12px 0;
+    min-height: 68px;
+  }
+  .dashboard-header .brand-logo { order: 1; margin-right: auto; }
+  .dashboard-header .dashboard-menu-toggle {
+    order: 2;
+    display: inline-flex;
+    flex: 0 0 42px;
+    width: 42px;
+    height: 42px;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 4px;
+    padding: 0;
+    border: 1px solid var(--workspace-border, #c9c8bf);
+    border-radius: 50%;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+  }
+  .dashboard-header .dashboard-menu-toggle span {
+    display: block;
+    width: 16px;
+    height: 2px;
+    border-radius: 2px;
+    background: currentColor;
+    transition: transform .2s, opacity .2s;
+  }
+  .dashboard-header.menu-open .dashboard-menu-toggle span:nth-child(1) { transform: translateY(6px) rotate(45deg); }
+  .dashboard-header.menu-open .dashboard-menu-toggle span:nth-child(2) { opacity: 0; }
+  .dashboard-header.menu-open .dashboard-menu-toggle span:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
+  .dashboard-header .dashboard-actions { display: none; }
+  .dashboard-header.menu-open .dashboard-actions {
+    order: 3;
+    display: flex;
+    flex: 0 0 100%;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 9px;
+    padding: 14px 0 4px;
+    border-top: 1px solid var(--workspace-border, #d5d4cc);
+  }
+  .dashboard-header .dashboard-actions > a,
+  .dashboard-header .dashboard-actions > button {
+    width: 100%;
+    min-height: 44px;
+    justify-content: center;
+    margin: 0;
+  }
+  .dashboard-header .dashboard-menu-toggle:focus-visible,
+  .dashboard-header .dashboard-actions > :focus-visible {
+    outline: 2px solid #789a70;
+    outline-offset: 3px;
+  }
+  [data-theme="dark"] .dashboard-header .dashboard-menu-toggle { border-color: #49535c; }
+}
