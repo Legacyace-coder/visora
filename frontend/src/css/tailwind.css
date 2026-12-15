@@ -3108,3 +3108,33 @@ img { max-width: 100%; }
 [data-theme="dark"] .dashboard-nav-with-profile .dashboard-nav-brand {
   color: #aeb6b8;
 }
+
+
+/* Give the workspace identity more of the available left-column width */
+@media (min-width: 761px) {
+  .dashboard-layout {
+    grid-template-columns: minmax(220px, 240px) minmax(0, 1fr);
+    gap: 32px;
+  }
+
+  .dashboard-nav-with-profile .dashboard-nav-identity {
+    gap: 10px;
+    margin-inline: 0;
+  }
+
+  .dashboard-nav-with-profile .dashboard-nav-profile img,
+  .dashboard-nav-with-profile .dashboard-nav-profile span {
+    width: 60px;
+    height: 60px;
+  }
+
+  .dashboard-nav-with-profile .dashboard-nav-copy {
+    min-width: 0;
+    max-width: none;
+  }
+
+  .dashboard-nav-with-profile .dashboard-nav-email {
+    font-size: 10.5px;
+    overflow-wrap: anywhere;
+  }
+}
