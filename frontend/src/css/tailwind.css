@@ -3224,3 +3224,74 @@ img { max-width: 100%; }
   .application-history-panel { padding: 18px; }
   .application-history-mark { flex-basis: 32px; width: 32px; height: 32px; }
 }
+
+
+/* Distinct warm treatment for the photographer workspace identity and navigation */
+.dashboard-nav-with-profile {
+  box-sizing: border-box;
+  padding: 22px 14px;
+  border: 1px solid #e1d5c9;
+  border-radius: 13px;
+  background: #f1e9e1;
+  color: #342c26;
+}
+.dashboard-nav-with-profile .dashboard-nav-identity {
+  padding: 5px 2px 18px;
+  border-bottom: 1px solid #ddcfc2;
+}
+.dashboard-nav-with-profile .dashboard-nav-profile img,
+.dashboard-nav-with-profile .dashboard-nav-profile span {
+  border-radius: 50%;
+}
+.dashboard-nav-with-profile .dashboard-nav-profile span {
+  display: grid;
+  place-items: center;
+  background: #ddc8b5;
+  color: #594435;
+}
+.dashboard-nav-with-profile .dashboard-nav-links {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding-top: 14px;
+}
+.dashboard-nav-with-profile .dashboard-nav-links a {
+  border-radius: 6px;
+  color: #62554a;
+  transition: background .18s ease, color .18s ease, transform .18s ease;
+}
+.dashboard-nav-with-profile .dashboard-nav-links a:hover,
+.dashboard-nav-with-profile .dashboard-nav-links a:focus-visible {
+  background: #e5d8cb;
+  color: #30271f;
+  transform: translateX(2px);
+}
+[data-theme="dark"] .dashboard-nav-with-profile {
+  border-color: #51443b;
+  background: #302a26;
+  color: #f0e9e1;
+}
+[data-theme="dark"] .dashboard-nav-with-profile .dashboard-nav-identity {
+  border-bottom-color: #51443b;
+}
+[data-theme="dark"] .dashboard-nav-with-profile .dashboard-nav-profile span {
+  background: #59483b;
+  color: #f0e1d2;
+}
+[data-theme="dark"] .dashboard-nav-with-profile .dashboard-nav-links a {
+  color: #d0c2b6;
+}
+[data-theme="dark"] .dashboard-nav-with-profile .dashboard-nav-links a:hover,
+[data-theme="dark"] .dashboard-nav-with-profile .dashboard-nav-links a:focus-visible {
+  background: #453a32;
+  color: #fff7ef;
+}
+@media (max-width: 800px) {
+  .dashboard-nav-with-profile {
+    padding: 16px;
+    margin-top: 16px;
+  }
+  .dashboard-nav-with-profile .dashboard-nav-links {
+    padding-top: 12px;
+  }
+}
