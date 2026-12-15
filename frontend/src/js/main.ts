@@ -2790,8 +2790,42 @@ window.addEventListener("beforeunload", (event) => {
   event.returnValue = "";
 });
 
-const PHOTO_MIME_TYPES = ["image/jpeg", "image/png", "image/webp"];
 const MAX_ORIGINAL_BYTES = 50 * 1024 * 1024;
+
+async function detectPhotoMimeType(file: File): Promise<string | null> {
+  const header = new Uint8Array(await file.slice(0, 12).arrayBuffer());
+
+  if (header.length >= 3 && header[0] === 0xff && header[1] === 0xd8 && header[2] === 0xff) {
+    return "image/jpeg";
+  }
+  if (
+    header.length >= 8
+    && header[0] === 0x89
+    && header[1] === 0x50
+    && header[2] === 0x4e
+    && header[3] === 0x47
+    && header[4] === 0x0d
+    && header[5] === 0x0a
+    && header[6] === 0x1a
+    && header[7] === 0x0a
+  ) {
+    return "image/png";
+  }
+  if (
+    header.length >= 12
+    && header[0] === 0x52
+    && header[1] === 0x49
+    && header[2] === 0x46
+    && header[3] === 0x46
+    && header[8] === 0x57
+    && header[9] === 0x45
+    && header[10] === 0x42
+    && header[11] === 0x50
+  ) {
+    return "image/webp";
+  }
+  return null;
+}
 
 // Originals go straight to storage via a signed URL, so Vercel's request-body cap never applies
 // and the file is stored byte-for-byte.
@@ -2804,6 +2838,12 @@ async function uploadOriginalPhoto(file: File, formData: FormData, keywords: str
   });
   const failure = (detail: string): Response =>
     new Response(JSON.stringify({ detail }), { status: 400, headers: { "Content-Type": "application/json" } });
+  // Trust the image's binary signature, not its filename or browser-reported MIME type.
+  const actualMimeType = await detectPhotoMimeType(file);
+  if (!actualMimeType) {
+    return failure("This file is not a supported JPEG, PNG or WebP image.");
+  }
+
   const metadata = {
     title: String(formData.get("title") || ""),
     description: String(formData.get("description") || ""),
@@ -2811,7 +2851,7 @@ async function uploadOriginalPhoto(file: File, formData: FormData, keywords: str
     location: String(formData.get("location") || ""),
     keywords,
     filename: file.name,
-    mime_type: file.type,
+    mime_type: actualMimeType,
     size_bytes: file.size,
   };
   const session = await fetch(`${apiBaseUrl}/photographer/photos/upload-session`, json(metadata));
@@ -2836,9 +2876,9 @@ photoUploadForm?.addEventListener("submit", async (event) => {
     status.textContent = "Select between 1 and 50 photographs.";
     return;
   }
-  const invalidFile = pendingPhotoUploads.find((file) => file.size === 0 || file.size > MAX_ORIGINAL_BYTES || !PHOTO_MIME_TYPES.includes(file.type));
+  const invalidFile = pendingPhotoUploads.find((file) => file.size === 0 || file.size > MAX_ORIGINAL_BYTES);
   if (invalidFile) {
-    status.textContent = `${invalidFile.name}: must be a JPEG, PNG or WebP image of 50 MB or less.`;
+    status.textContent = `${invalidFile.name}: the file must be between 1 byte and 50 MB.`;
     return;
   }
   const keywordText = String(formData.get("keywords") || "").trim();
