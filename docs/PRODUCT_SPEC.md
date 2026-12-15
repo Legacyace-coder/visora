@@ -49,7 +49,7 @@ Photographers can select up to 50 photos per portfolio upload. Each image is
 uploaded separately (maximum 25 MB), with shared optional metadata; failed
 uploads can be retried without repeating confirmed successes. Uploading does
 not submit work for review.
-Approved partners have a weekly target of 200 approved photos, shown on their
+Approved partners have a weekly target of 100 approved photos, shown on their
 dashboard and a partner badge beside their profile image. The dashboard checks
 partnership status every minute while visible. Weeks run Monday 00:00 UTC to
 the next Monday 00:00 UTC. Each photo
