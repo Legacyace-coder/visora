@@ -46,7 +46,7 @@ do $$
 declare result jsonb;
 begin
     result := public.photographer_weekly_target();
-    if result->>'is_partner' <> 'true' or (result->>'target')::int <> 200
+    if result->>'is_partner' <> 'true' or (result->>'target')::int <> 100
        or (result->>'approved_count')::int <> 2 then
         raise exception 'Incorrect distinct first approvals or boundaries: %', result;
     end if;

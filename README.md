@@ -102,7 +102,7 @@ The workspace migrations add profile settings, scoped agent referral reports,
 a read-only administrator account overview and manual partnership review.
 Agent reports include referred display names and aggregate submission activity.
 Apply the weekly-target migration to enable partner progress on photographer
-dashboards. The target is 200 unique first-time approved photos per UTC week
+dashboards. The target is 100 unique first-time approved photos per UTC week
 after partnership approval; submission approval counts every included photo.
 The partnership reporting and agreements migration adds administrator weekly
 progress and versioned PDF agreement uploads (maximum 2 MB). Apply it with
