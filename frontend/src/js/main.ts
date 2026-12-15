@@ -3320,6 +3320,9 @@ function setupCredentialForm(kind: "email" | "password"): void {
       if (result.email) {
         const email = document.querySelector<HTMLElement>("#dashboard-email");
         if (email) email.textContent = result.email;
+        document.querySelectorAll<HTMLElement>("[data-workspace-email]").forEach((element) => {
+          element.textContent = result.email as string;
+        });
       }
       if (result.sign_in_required) {
         const link = document.querySelector<HTMLElement>("#credential-login");
@@ -3757,6 +3760,9 @@ if (dashboard) {
     if (emailElement) {
       emailElement.textContent = user.email;
     }
+    document.querySelectorAll<HTMLElement>("[data-workspace-email]").forEach((element) => {
+      element.textContent = user.email;
+    });
 
     const accountCode =
       user.role === "agent" ? user.agent_code : user.referral_code;
