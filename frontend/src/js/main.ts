@@ -2151,8 +2151,9 @@ interface PartnershipApplication {
 
 function createPartnershipCard(application: PartnershipApplication, admin: boolean): HTMLElement {
   const card = document.createElement("article");
-  card.className = "submission-card";
+  card.className = admin ? "submission-card" : "submission-card partnership-application-card";
   const heading = document.createElement("h3");
+  heading.className = "partnership-application-status";
   heading.textContent = `Partnership · ${application.status}`;
   const detail = document.createElement("p");
   detail.textContent = `Submitted ${new Date(application.submitted_at).toLocaleDateString()}${admin ? ` · Photographer ${application.photographer_id}` : ""}`;

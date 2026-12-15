@@ -3138,3 +3138,89 @@ img { max-width: 100%; }
     overflow-wrap: anywhere;
   }
 }
+
+
+/* Distinct visual treatment for the photographer's application history */
+.application-history-panel {
+  padding: clamp(20px, 3vw, 30px);
+  border-color: #d6dfd2;
+  border-radius: 14px;
+  background: #edf2e9;
+  color: #26372d;
+}
+.application-history-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+.application-history-panel .partnership-eyebrow {
+  color: #627a5e;
+  letter-spacing: .17em;
+}
+.application-history-panel h4 {
+  margin: 9px 0 6px;
+  color: #24352b;
+  font-size: clamp(21px, 2.4vw, 27px);
+  font-weight: 600;
+  letter-spacing: -.045em;
+}
+.application-history-panel > .application-history-heading .workspace-hint {
+  color: #657267;
+  font-size: 12px;
+}
+.application-history-mark {
+  display: grid;
+  flex: 0 0 38px;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border: 1px solid #c9d5c4;
+  border-radius: 50%;
+  color: #49634b;
+  font-size: 19px;
+}
+.application-history-panel > #photographer-partnerships-refresh {
+  margin: 0 0 14px;
+  border: 0;
+  background: #304b39;
+  color: #fff;
+}
+.application-history-panel .submission-list { gap: 10px; }
+.application-history-panel .submission-card {
+  padding: 16px 18px;
+  border: 1px solid #d3ddcf;
+  border-left: 3px solid #829a78;
+  border-radius: 9px;
+  background: #f8faf6;
+}
+.application-history-panel .submission-card h3 {
+  margin: 0 0 7px;
+  color: #304b39;
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: capitalize;
+}
+.application-history-panel .submission-card p {
+  margin: 0;
+  color: #68766b;
+  font-size: 11px;
+}
+[data-theme="dark"] .application-history-panel {
+  border-color: #425749;
+  background: #202e25;
+  color: #edf3eb;
+}
+[data-theme="dark"] .application-history-panel .partnership-eyebrow { color: #b4c9aa; }
+[data-theme="dark"] .application-history-panel h4 { color: #f0f4ed; }
+[data-theme="dark"] .application-history-panel > .application-history-heading .workspace-hint { color: #bac6b8; }
+[data-theme="dark"] .application-history-mark { border-color: #526a56; color: #c4d7ba; }
+[data-theme="dark"] .application-history-panel > #photographer-partnerships-refresh { background: #a9c19e; color: #1e2b21; }
+[data-theme="dark"] .application-history-panel .submission-card { border-color: #405447; border-left-color: #9bb48e; background: #293a2f; }
+[data-theme="dark"] .application-history-panel .submission-card h3 { color: #d6e6ce; }
+[data-theme="dark"] .application-history-panel .submission-card p { color: #c0cbbd; }
+@media (max-width: 600px) {
+  .application-history-panel { padding: 18px; }
+  .application-history-mark { flex-basis: 32px; width: 32px; height: 32px; }
+}
